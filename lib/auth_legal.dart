@@ -188,23 +188,23 @@ class LegalScreen extends StatelessWidget {
       );
 }
 
-// ENTWURF: Alle Angaben in eckigen Klammern ausfüllen und die Texte vor einer öffentlichen Verbreitung rechtlich prüfen lassen.
+// Hinweis: Texte vor einer größeren Verbreitung rechtlich prüfen lassen.
 const impressumSections = <List<String>>[
-  ['Hinweis', 'Dies ist ein Entwurf. Bitte alle Angaben in eckigen Klammern ausfüllen und den Text vor der Veröffentlichung rechtlich prüfen lassen.'],
-  ['Anbieter (Angaben gemäß § 5 DDG)', '[Vorname Nachname]\n[Straße und Hausnummer]\n[PLZ Ort]'],
-  ['Kontakt', 'E-Mail: [E-Mail-Adresse]\nTelefon (optional): [Telefonnummer]'],
+  ['Hinweis', 'Stand: Dezember 2026.'],
+  ['Anbieter (Angaben gemäß § 5 DDG)', 'Waldemar Adamowicz\nVirchowstrasse 23\n02977 Hoyerswerda'],
+  ['Kontakt', 'E-Mail: foresti@web.de'],
   ['Inhalte von Nutzern', 'Spielgesuche und Vereinsangaben werden von Nutzern eingestellt. Auf Hinweise zu rechtswidrigen Inhalten reagieren wir und entfernen sie.'],
   ['Vermittlung', 'Die App vermittelt Kontakte zwischen Vereinen. Eine offizielle Verlegung von Pflichtspielen wird durch die App nicht genehmigt. Dafür gelten die Regeln des zuständigen Fußballverbandes.'],
 ];
 
 const datenschutzSections = <List<String>>[
-  ['Hinweis', 'Dies ist ein Entwurf. Bitte alle Angaben in eckigen Klammern ausfüllen und den Text vor der Veröffentlichung rechtlich prüfen lassen.'],
-  ['Verantwortlicher', '[Vorname Nachname], [Anschrift], E-Mail: [E-Mail-Adresse]'],
+  ['Hinweis', 'Stand: Dezember 2026.'],
+  ['Verantwortlicher', 'Waldemar Adamowicz, Virchowstrasse 23, 02977 Hoyerswerda, E-Mail: foresti@web.de'],
   ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst.'],
   ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],
   ['Dienstleister', 'Für Datenbank und Anmeldung nutzen wir Supabase. Die Daten liegen auf Servern in Frankfurt am Main (EU).'],
   ['Sichtbarkeit', 'Spielgesuche freigegebener Vereine sind für alle Nutzer sichtbar. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar. Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine.'],
-  ['Speicherdauer', 'Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung werden Spielgesuche anonymisiert oder entfernt. [Fristen ergänzen]'],
+  ['Speicherdauer', 'Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung deines Kontos werden deine Spielgesuche und Nachrichten anonymisiert. Vereine, die nur du verwaltet hast, werden samt Inhalt gelöscht. Meldungen speichern wir nur so lange, wie es für ihre Bearbeitung nötig ist.'],
   ['Deine Rechte', 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreibe dazu an die oben genannte E-Mail-Adresse.'],
   ['Beschwerderecht', 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.'],
 ];
