@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'admin.dart';
 import 'config.dart';
 
 class ProfileTab extends StatefulWidget {
@@ -91,14 +92,32 @@ class _ProfileTabState extends State<ProfileTab> {
     Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => LegalScreen(title: title, sections: sections)));
   }
 
-  void _deleteInfo() => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Konto löschen'),
-          content: const Text('Zum Löschen deines Kontos und deiner Daten schreibe bitte an die E-Mail-Adresse aus dem Impressum. Eine Löschfunktion direkt in der App folgt.'),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
-        ),
-      );
+  Future<void> _confirmDelete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konto endgültig löschen?'),
+        content: const Text('Dein Konto wird gelöscht. Vereine, die nur du verwaltest, werden samt Mannschaften, Spielgesuchen und Nachrichten entfernt. Das lässt sich nicht rückgängig machen.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Endgültig löschen')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await db.rpc('delete_my_account');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      return;
+    }
+    try {
+      await db.auth.signOut();
+    } catch (_) {}
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dein Konto wurde gelöscht.')));
+  }
 
   List<Widget> _authForm() => [
         InfoBox(
@@ -129,8 +148,10 @@ class _ProfileTabState extends State<ProfileTab> {
     return [
       Card(child: ListTile(leading: const Icon(Icons.person_outline), title: Text(name ?? 'Angemeldet'), subtitle: Text(user.email ?? ''))),
       const SizedBox(height: 8),
+      if (user.appMetadata['platform_admin'] == true)
+        Card(child: ListTile(leading: const Icon(Icons.admin_panel_settings_outlined), title: const Text('Administration'), subtitle: const Text('Vereine prüfen, Meldungen ansehen'), onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AdminScreen())))),
       Card(child: ListTile(leading: const Icon(Icons.logout), title: const Text('Abmelden'), onTap: () => db.auth.signOut())),
-      Card(child: ListTile(leading: const Icon(Icons.delete_outline), title: const Text('Konto löschen'), onTap: _deleteInfo)),
+      Card(child: ListTile(leading: const Icon(Icons.delete_outline), title: const Text('Konto löschen'), onTap: _confirmDelete)),
     ];
   }
 
@@ -179,10 +200,10 @@ const impressumSections = <List<String>>[
 const datenschutzSections = <List<String>>[
   ['Hinweis', 'Dies ist ein Entwurf. Bitte alle Angaben in eckigen Klammern ausfüllen und den Text vor der Veröffentlichung rechtlich prüfen lassen.'],
   ['Verantwortlicher', '[Vorname Nachname], [Anschrift], E-Mail: [E-Mail-Adresse]'],
-  ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche.'],
+  ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst.'],
   ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],
   ['Dienstleister', 'Für Datenbank und Anmeldung nutzen wir Supabase. Die Daten liegen auf Servern in Frankfurt am Main (EU).'],
-  ['Sichtbarkeit', 'Spielgesuche freigegebener Vereine sind für alle Nutzer sichtbar. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar.'],
+  ['Sichtbarkeit', 'Spielgesuche freigegebener Vereine sind für alle Nutzer sichtbar. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar. Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine.'],
   ['Speicherdauer', 'Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung werden Spielgesuche anonymisiert oder entfernt. [Fristen ergänzen]'],
   ['Deine Rechte', 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreibe dazu an die oben genannte E-Mail-Adresse.'],
   ['Beschwerderecht', 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.'],

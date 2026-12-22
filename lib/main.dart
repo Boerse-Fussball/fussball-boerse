@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_legal.dart';
 import 'club.dart';
+import 'messages.dart';
 import 'config.dart';
 
 Future<void> main() async {
@@ -35,13 +36,15 @@ class FussballBoerseApp extends StatelessWidget {
 }
 
 class Offer {
-  Offer({required this.club, required this.team, required this.city, required this.state, required this.date, required this.kindLabel, required this.notes});
+  Offer({required this.id, required this.clubId, required this.club, required this.team, required this.city, required this.state, required this.date, required this.kindLabel, required this.notes});
 
   factory Offer.fromMap(Map<String, dynamic> m) {
     final club = m['clubs'];
     final team = m['teams'];
     final kind = m['kind'] as String? ?? '';
     return Offer(
+      id: '${m['id']}',
+      clubId: '${m['club_id']}',
       club: club is Map ? (club['name'] as String? ?? 'Verein') : 'Verein',
       team: team is Map ? '${team['name']} (${team['age_group']})' : '',
       city: m['venue_city'] as String? ?? '',
@@ -52,7 +55,7 @@ class Offer {
     );
   }
 
-  final String club, team, city, state, date, kindLabel, notes;
+  final String id, clubId, club, team, city, state, date, kindLabel, notes;
 }
 
 class HomeScreen extends StatefulWidget {
@@ -88,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<List<Offer>> _loadOffers() async {
     final rows = await db
         .from('match_posts')
-        .select('id, kind, match_date, venue_city, federal_state, notes, clubs(name), teams(name, age_group)')
+        .select('id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name), teams(name, age_group)')
         .eq('status', 'open')
         .gte('match_date', isoDate(DateTime.now()))
         .order('match_date');
@@ -105,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _newOffer() async {
     if (db.auth.currentUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bitte melde dich zuerst im Bereich Profil an.')));
-      setState(() => _tab = 3);
+      setState(() => _tab = 4);
       return;
     }
     final created = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const CreatePostScreen()));
@@ -130,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _offersView(search: false),
         _offersView(search: true),
         const ClubTab(),
+        const MessagesTab(),
         const ProfileTab(),
       ]),
       floatingActionButton: _tab == 0 || _tab == 1
@@ -142,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Start'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Suchen'),
           NavigationDestination(icon: Icon(Icons.shield_outlined), selectedIcon: Icon(Icons.shield), label: 'Verein'),
+          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'Nachrichten'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
         ],
       ),
@@ -248,10 +253,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showDetails(Offer o) => showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: Text(o.club),
-          content: Text('${o.kindLabel}\n${o.team}\n${o.city} · ${o.state}\nTermin: ${o.date}\n\n${o.notes}\n\nDie Kontaktaufnahme über die App folgt in einer späteren Version.'),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+          content: Text('${o.kindLabel}\n${o.team}\n${o.city} · ${o.state}\nTermin: ${o.date}\n\n${o.notes}'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                reportContent(context, 'post', o.id);
+              },
+              child: const Text('Melden'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Schließen')),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                startConversation(context, otherClubId: o.clubId, otherClubName: o.club, postId: o.id);
+              },
+              child: const Text('Nachricht senden'),
+            ),
+          ],
         ),
       );
 }

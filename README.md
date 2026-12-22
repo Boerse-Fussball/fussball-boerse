@@ -5,7 +5,7 @@ Bundesweite App, über die Fußballvereine Testspiele und Ersatzgegner finden. D
 ## Aufbau
 
 - `lib/` Flutter-App (Start, Suche, Verein, Profil, Impressum, Datenschutz)
-- `supabase/migrations/` Datenbank mit Zugriffsregeln (0001 bis 0004)
+- `supabase/migrations/` Datenbank mit Zugriffsregeln (0001 bis 0005)
 - `.github/workflows/build-apk.yml` baut die Android-APK in GitHub
 
 ## Was die App kann
@@ -15,7 +15,7 @@ Bundesweite App, über die Fußballvereine Testspiele und Ersatzgegner finden. D
 - Spielgesuche veröffentlichen und bundesweit suchen
 - Impressum und Datenschutz als Entwurf (Platzhalter in `lib/auth_legal.dart` ausfüllen)
 
-Nachrichten zwischen Vereinen, Kontaktdaten und eine Konto-Löschfunktion in der App folgen später.
+Ebenfalls enthalten: Nachrichten zwischen Vereinen, Melden und Blockieren, Konto löschen und ein Administrationsbereich zum Freigeben von Vereinen. Telefonnummern und andere Kontaktdaten werden bewusst nicht angezeigt; Kontakt läuft über die Nachrichten.
 
 ## APK bauen
 
@@ -45,3 +45,13 @@ update public.clubs set status = 'rejected' where id = '...';
 - Eigene Konto-Löschfunktion ergänzen (Play Store verlangt sie).
 - Melden und Blockieren von Nutzerinhalten ergänzen.
 - Ein signiertes App-Bundle bauen (`flutter build appbundle --release`) und eine eigene Paket-ID wählen.
+
+## Administrator festlegen
+
+Nach deiner eigenen Registrierung machst du dein Konto im Supabase SQL Editor zum Administrator. Danach in der App abmelden und wieder anmelden. Im Bereich Profil erscheint dann die Administration, mit der du Vereine freigibst oder ablehnst und gemeldete Inhalte siehst.
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"platform_admin": true}'::jsonb
+where email = 'deine@mail.de';
+```

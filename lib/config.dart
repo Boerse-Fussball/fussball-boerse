@@ -41,6 +41,7 @@ String friendlyError(Object e) {
     if (e.code == '42501') {
       return 'Dafür fehlt dir die Berechtigung. Ist dein Verein freigegeben? Du kannst höchstens drei offene Anträge haben.';
     }
+    if (e.code == '23505') return 'Das hast du bereits gemeldet oder angelegt.';
     return e.message;
   }
   return 'Das hat nicht geklappt. Prüfe deine Internetverbindung.';
