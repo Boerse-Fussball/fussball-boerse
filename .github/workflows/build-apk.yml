@@ -34,6 +34,9 @@ jobs:
       - name: Pakete laden
         run: flutter pub get
 
+      - name: App-Symbol erzeugen
+        run: dart run flutter_launcher_icons
+
       - name: APK bauen
         run: flutter build apk --release
 
