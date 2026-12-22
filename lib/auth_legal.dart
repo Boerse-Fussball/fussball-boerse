@@ -1,0 +1,189 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'config.dart';
+
+class ProfileTab extends StatefulWidget {
+  const ProfileTab({super.key});
+  @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _name = TextEditingController();
+  bool _register = false;
+  bool _busy = false;
+  String? _message;
+  StreamSubscription<AuthState>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = db.auth.onAuthStateChange.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _email.dispose();
+    _password.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final email = _email.text.trim();
+    final password = _password.text;
+    if (email.isEmpty || password.length < 8) {
+      setState(() => _message = 'Bitte E-Mail-Adresse und ein Passwort mit mindestens 8 Zeichen eingeben.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    String? message;
+    try {
+      if (_register) {
+        final res = await db.auth.signUp(email: email, password: password, data: {'display_name': _name.text.trim()});
+        if (res.session == null) {
+          message = 'Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link in der Nachricht, die wir dir geschickt haben. Danach kannst du dich anmelden.';
+        }
+      } else {
+        await db.auth.signInWithPassword(email: email, password: password);
+      }
+      await ensureProfile();
+    } on AuthException catch (e) {
+      message = e.message;
+    } catch (_) {
+      message = 'Das hat nicht geklappt. Prüfe deine Internetverbindung.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = message;
+    });
+  }
+
+  Future<void> _resetPassword() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _message = 'Bitte gib oben zuerst deine E-Mail-Adresse ein.');
+      return;
+    }
+    try {
+      await db.auth.resetPasswordForEmail(email);
+      if (!mounted) return;
+      setState(() => _message = 'Wenn die Adresse bekannt ist, haben wir dir eine Nachricht zum Zurücksetzen geschickt.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _message = 'Das hat nicht geklappt. Prüfe deine Internetverbindung.');
+    }
+  }
+
+  void _openLegal(String title, List<List<String>> sections) {
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => LegalScreen(title: title, sections: sections)));
+  }
+
+  void _deleteInfo() => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Konto löschen'),
+          content: const Text('Zum Löschen deines Kontos und deiner Daten schreibe bitte an die E-Mail-Adresse aus dem Impressum. Eine Löschfunktion direkt in der App folgt.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+        ),
+      );
+
+  List<Widget> _authForm() => [
+        InfoBox(
+          title: _register ? 'Konto erstellen' : 'Anmelden',
+          body: _register ? 'Mit einem Konto kannst du deinen Verein registrieren und Spiele veröffentlichen.' : 'Melde dich an, um deinen Verein zu verwalten und Spiele zu veröffentlichen.',
+        ),
+        const SizedBox(height: 16),
+        if (_register) ...[
+          TextField(controller: _name, decoration: const InputDecoration(labelText: 'Dein Name', border: OutlineInputBorder())),
+          const SizedBox(height: 12),
+        ],
+        TextField(controller: _email, keyboardType: TextInputType.emailAddress, autocorrect: false, decoration: const InputDecoration(labelText: 'E-Mail-Adresse', border: OutlineInputBorder())),
+        const SizedBox(height: 12),
+        TextField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Passwort (mindestens 8 Zeichen)', border: OutlineInputBorder())),
+        if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!, style: const TextStyle(height: 1.35))),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'Bitte warten ...' : (_register ? 'Konto erstellen' : 'Anmelden'))),
+        TextButton(onPressed: () => setState(() {
+              _register = !_register;
+              _message = null;
+            }), child: Text(_register ? 'Ich habe schon ein Konto' : 'Neu hier? Konto erstellen')),
+        if (!_register) TextButton(onPressed: _resetPassword, child: const Text('Passwort vergessen')),
+      ];
+
+  List<Widget> _account(User user) {
+    final meta = user.userMetadata?['display_name'];
+    final name = (meta is String && meta.trim().isNotEmpty) ? meta : null;
+    return [
+      Card(child: ListTile(leading: const Icon(Icons.person_outline), title: Text(name ?? 'Angemeldet'), subtitle: Text(user.email ?? ''))),
+      const SizedBox(height: 8),
+      Card(child: ListTile(leading: const Icon(Icons.logout), title: const Text('Abmelden'), onTap: () => db.auth.signOut())),
+      Card(child: ListTile(leading: const Icon(Icons.delete_outline), title: const Text('Konto löschen'), onTap: _deleteInfo)),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = db.auth.currentUser;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('Profil & Zugang', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 12),
+      if (user == null) ..._authForm() else ..._account(user),
+      const SizedBox(height: 16),
+      Card(child: ListTile(leading: const Icon(Icons.info_outline), title: const Text('Impressum'), onTap: () => _openLegal('Impressum', impressumSections))),
+      Card(child: ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Datenschutz'), onTap: () => _openLegal('Datenschutz', datenschutzSections))),
+    ]);
+  }
+}
+
+class LegalScreen extends StatelessWidget {
+  const LegalScreen({super.key, required this.title, required this.sections});
+  final String title;
+  final List<List<String>> sections;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          for (final s in sections) ...[
+            Text(s[0], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(s[1], style: const TextStyle(height: 1.4)),
+            const SizedBox(height: 16),
+          ],
+        ]),
+      );
+}
+
+// ENTWURF: Alle Angaben in eckigen Klammern ausfüllen und die Texte vor einer öffentlichen Verbreitung rechtlich prüfen lassen.
+const impressumSections = <List<String>>[
+  ['Hinweis', 'Dies ist ein Entwurf. Bitte alle Angaben in eckigen Klammern ausfüllen und den Text vor der Veröffentlichung rechtlich prüfen lassen.'],
+  ['Anbieter (Angaben gemäß § 5 DDG)', '[Vorname Nachname]\n[Straße und Hausnummer]\n[PLZ Ort]'],
+  ['Kontakt', 'E-Mail: [E-Mail-Adresse]\nTelefon (optional): [Telefonnummer]'],
+  ['Inhalte von Nutzern', 'Spielgesuche und Vereinsangaben werden von Nutzern eingestellt. Auf Hinweise zu rechtswidrigen Inhalten reagieren wir und entfernen sie.'],
+  ['Vermittlung', 'Die App vermittelt Kontakte zwischen Vereinen. Eine offizielle Verlegung von Pflichtspielen wird durch die App nicht genehmigt. Dafür gelten die Regeln des zuständigen Fußballverbandes.'],
+];
+
+const datenschutzSections = <List<String>>[
+  ['Hinweis', 'Dies ist ein Entwurf. Bitte alle Angaben in eckigen Klammern ausfüllen und den Text vor der Veröffentlichung rechtlich prüfen lassen.'],
+  ['Verantwortlicher', '[Vorname Nachname], [Anschrift], E-Mail: [E-Mail-Adresse]'],
+  ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche.'],
+  ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],
+  ['Dienstleister', 'Für Datenbank und Anmeldung nutzen wir Supabase. Die Daten liegen auf Servern in Frankfurt am Main (EU).'],
+  ['Sichtbarkeit', 'Spielgesuche freigegebener Vereine sind für alle Nutzer sichtbar. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar.'],
+  ['Speicherdauer', 'Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung werden Spielgesuche anonymisiert oder entfernt. [Fristen ergänzen]'],
+  ['Deine Rechte', 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreibe dazu an die oben genannte E-Mail-Adresse.'],
+  ['Beschwerderecht', 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.'],
+];
