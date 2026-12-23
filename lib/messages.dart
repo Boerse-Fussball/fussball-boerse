@@ -394,7 +394,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 margin: const EdgeInsets.symmetric(vertical: 4),
                                 padding: const EdgeInsets.all(12),
                                 constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                                decoration: BoxDecoration(color: mine ? (isDark(context) ? const Color(0xFF0F3D26) : const Color(0xFFD6EFE1)) : (isDark(context) ? AppColors.panel : Colors.white),
+                                decoration: BoxDecoration(color: mine ? (isDark(context) ? const Color(0xFF3B3714) : const Color(0xFFD6EFE1)) : (isDark(context) ? AppColors.panel : Colors.white),
           border: isDark(context) ? Border.all(color: (mine ? AppColors.neon : AppColors.neonCyan).withValues(alpha: 0.5)) : null, borderRadius: BorderRadius.circular(14)),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text('${m['body']}'),

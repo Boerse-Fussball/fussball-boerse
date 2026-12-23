@@ -73,7 +73,7 @@ class InfoBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark(context) ? const Color(0xFF111B26) : const Color(0xFFEAF3EE),
+          color: isDark(context) ? const Color(0xFF132A52) : const Color(0xFFEAF3EE),
           borderRadius: BorderRadius.circular(16),
           border: isDark(context) ? Border.all(color: AppColors.neonCyan.withValues(alpha: 0.5)) : null,
         ),

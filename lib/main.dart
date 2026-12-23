@@ -32,8 +32,10 @@ class FussballBoerseApp extends StatelessWidget {
           theme: buildAppTheme(),
           darkTheme: buildDarkTheme(),
           themeMode: mode,
-          builder: (context, child) => ColoredBox(
-            color: isDark(context) ? AppColors.night : const Color(0xFFDDE7E1),
+          builder: (context, child) => DecoratedBox(
+            decoration: isDark(context)
+                ? const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0A1630), Color(0xFF14305C), Color(0xFF1D4580)]))
+                : const BoxDecoration(color: Color(0xFFDDE7E1)),
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),

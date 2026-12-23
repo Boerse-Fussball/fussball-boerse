@@ -12,9 +12,9 @@ class AppColors {
   static const muted = Color(0xFF7F8E86);
   static const neon = Color(0xFFFFE23B);
   static const neonCyan = Color(0xFFFFB020);
-  static const night = Color(0xFF0B0C10);
-  static const panel = Color(0xFF15171D);
-  static const panelHigh = Color(0xFF1F232B);
+  static const night = Color(0xFF0A1630);
+  static const panel = Color(0xFF13294F);
+  static const panelHigh = Color(0xFF1C376A);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
@@ -52,9 +52,9 @@ ThemeData buildDarkTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: AppColors.night,
+    scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.night,
+      backgroundColor: const Color(0xEB0A1630),
       foregroundColor: Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -68,7 +68,7 @@ ThemeData buildDarkTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: neonSide),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.night,
+      backgroundColor: const Color(0xEB0A1630),
       indicatorColor: AppColors.neon.withValues(alpha: 0.2),
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -217,7 +217,7 @@ class PitchHero extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: isDark(context) ? const [Color(0xFF14161C), Color(0xFF1F222B), Color(0xFF2E2816)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
+              colors: isDark(context) ? const [Color(0xFF12264A), Color(0xFF1B3A6E), Color(0xFF3A3A33)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
             ),
           ),
           child: CustomPaint(
@@ -252,7 +252,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
-    final bg = dark ? AppColors.panel : Colors.white;
+    final bg = dark ? AppColors.panel.withValues(alpha: 0.82) : Colors.white;
     return Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
