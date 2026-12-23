@@ -3,46 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fußball-Börse Deutschland – Testspiele und Gegner finden</title>
-<meta name="description" content="Die kostenlose Börse für Fußballvereine in ganz Deutschland: Gegner für Testspiele finden und Spiele anbieten.">
+<title>Fußball-Börse Deutschland – Testspiele, Gegner und Transfers</title>
+<meta name="description" content="Die kostenlose Börse für Fußballvereine in ganz Deutschland: Gegner für Testspiele finden, Spiele anbieten und Spieler suchen.">
+<meta name="theme-color" content="#0b7a43">
 <style>
-:root{--bg:#f5f7f6;--card:#fff;--text:#17231d;--muted:#5c6b63;--green:#087a45;--line:#dfe6e2}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#18231d;--text:#e8f0ec;--muted:#9bb0a5;--green:#3ec582;--line:#2a3a31}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:0 20px}
-.hero{background:linear-gradient(135deg,#075b37,#11965a);color:#fff;padding:56px 0 48px}
-.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.15;margin:12px 0}
-.badge{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 14px;font-size:14px;font-weight:600;margin:0}
-.lead{font-size:19px;max-width:620px;margin:0 0 26px}
-.btn{display:inline-block;background:#fff;color:#075b37;font-weight:700;text-decoration:none;border-radius:28px;padding:14px 28px}
-h2{font-size:26px;margin:44px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.card b{display:block;margin-bottom:6px}
-.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;margin-bottom:10px}
+:root{--bg:#f1f6f2;--card:#fff;--text:#14231b;--muted:#5c6b63;--green:#0b7a43;--line:#dbe6df}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#17231c;--text:#e8f0ec;--muted:#9bb0a5;--green:#3ec582;--line:#27382f}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{position:relative;overflow:hidden;color:#fff;padding:64px 0 72px;background:linear-gradient(135deg,#064e2c,#0b7a43 55%,#14a25f)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 90px,transparent 90px 180px)}
+.hero:after{content:"";position:absolute;right:-90px;top:50%;width:380px;height:380px;margin-top:-190px;border:3px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 90px rgba(255,255,255,.03)}
+.hero .wrap{position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:700;letter-spacing:.8px;margin:0}
+.hero h1{font-size:clamp(30px,6.5vw,52px);line-height:1.1;margin:16px 0 14px;font-weight:900;max-width:640px}
+.lead{font-size:19px;max-width:560px;margin:0 0 28px;opacity:.95}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:30px;padding:14px 30px;margin:0 10px 10px 0}
+.btn.w{background:#fff;color:#064e2c}.btn.o{border:2px solid rgba(255,255,255,.7);color:#fff}
+h2{font-size:28px;margin:56px 0 18px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 10px 26px rgba(6,78,44,.09)}
+.card .ic{font-size:30px;display:block;margin-bottom:8px}.card b{display:block;font-size:18px;margin-bottom:4px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:18px 20px}
+.step:before{counter-increment:s;content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
+.step b{display:block}.step span{color:var(--muted);font-size:15.5px}
+.cta{margin-top:56px;background:linear-gradient(135deg,#064e2c,#0b7a43);color:#fff;border-radius:26px;padding:34px 28px}
+.cta h2{margin:0 0 8px}.cta p{margin:0 0 18px;opacity:.92}.cta a{color:#fff}
 a{color:var(--green)}
-footer{margin-top:56px;padding:26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
 footer a{margin-right:18px}
 .legal{padding:36px 0}.legal h1{font-size:30px}.legal h2{font-size:19px;margin:26px 0 6px}.legal p{margin:0 0 6px;white-space:pre-line}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<p class="badge">Kostenlos für alle Vereine</p>
+<p class="badge">KOSTENLOS FÜR ALLE VEREINE</p>
 <h1>Dein nächster Gegner ist nur einen Klick entfernt.</h1>
-<p class="lead">Die Fußballbörse für Vereine in ganz Deutschland: Testspiele anbieten, Ersatzgegner finden und direkt Kontakt aufnehmen.</p>
-<a class="btn" href="app/">App im Browser öffnen</a>
+<p class="lead">Die Fußballbörse für Vereine in ganz Deutschland: Testspiele anbieten, Ersatzgegner finden, Spieler suchen und direkt Kontakt aufnehmen.</p>
+<a class="btn w" href="app/">App im Browser öffnen</a><a class="btn o" href="#download">Download</a>
 </div></header>
 <main class="wrap">
-<h2>So funktioniert es</h2>
+<h2>Das bietet die Fußball-Börse</h2>
 <div class="grid">
-<div class="card"><span class="num">1</span><b>Verein registrieren</b>Lege ein Konto an und reiche deinen Verein ein. Wir prüfen jeden Verein, bevor er Spiele veröffentlichen darf.</div>
-<div class="card"><span class="num">2</span><b>Mannschaft anlegen</b>Trage deine Mannschaften ein, zum Beispiel Herren, Frauen oder Jugend.</div>
-<div class="card"><span class="num">3</span><b>Spiel finden oder anbieten</b>Suche bundesweit nach Gegnern oder veröffentliche dein Gesuch und schreibe andere Vereine direkt an.</div>
+<div class="card"><span class="ic">⚽</span><b>Spielgesuche</b><p>Gegner für Testspiele finden oder ein Spiel anbieten, bundesweit und nach Region gefiltert.</p></div>
+<div class="card"><span class="ic">🔁</span><b>Transfermarkt</b><p>Spieler suchen einen Verein, Vereine suchen Spieler. Ohne Namen, mit freiwilliger Kontaktangabe.</p></div>
+<div class="card"><span class="ic">💬</span><b>Nachrichten</b><p>Vereine schreiben sich direkt an. Melden und Blockieren sind jederzeit möglich.</p></div>
+<div class="card"><span class="ic">🛡️</span><b>Geprüfte Vereine</b><p>Jeder Verein wird vor der Freigabe geprüft. Eigene Einträge änderst oder löschst du jederzeit.</p></div>
 </div>
-<h2>Kostenlos und für alle Geräte</h2>
-<p>Die Fußball-Börse kostet nichts. Du nutzt sie im Browser, auf dem Handy oder auf dem PC. Dein Konto und deine Daten sind überall dieselben.</p>
-<p><a href="app/">Im Browser öffnen</a> · <a href="https://github.com/Waldiboy74/fussball-boerse/releases">Downloads für Android und Windows</a></p>
+<h2>So geht es los</h2>
+<div class="steps">
+<div class="step"><div><b>Konto anlegen</b><span>Registriere dich mit E-Mail und Passwort.</span></div></div>
+<div class="step"><div><b>Verein einreichen</b><span>Wir prüfen deinen Verein und schalten ihn frei.</span></div></div>
+<div class="step"><div><b>Mannschaft anlegen und Spiel veröffentlichen</b><span>Schon sehen dich andere Vereine und schreiben dich an.</span></div></div>
+</div>
+<div class="cta" id="download">
+<h2>Auf jedem Gerät dabei</h2>
+<p>Im Browser, als Android-App oder auf dem Windows-PC. Dein Konto und deine Daten sind überall dieselben.</p>
+<a class="btn w" href="app/">Im Browser öffnen</a>
+<a class="btn o" href="https://github.com/Waldiboy74/fussball-boerse/releases">Android und Windows laden</a>
+</div>
 <h2>Gut zu wissen</h2>
 <p>Die Plattform vermittelt Kontakte zwischen Vereinen. Eine offizielle Verlegung von Pflichtspielen wird nicht durch die App genehmigt. Dafür gelten die Regeln des zuständigen Fußballverbandes.</p>
 </main>

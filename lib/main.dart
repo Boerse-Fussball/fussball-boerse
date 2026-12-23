@@ -5,8 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_legal.dart';
 import 'club.dart';
-import 'messages.dart';
 import 'config.dart';
+import 'manage.dart';
+import 'messages.dart';
+import 'models.dart';
+import 'theme.dart';
+import 'transfers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,51 +22,19 @@ class FussballBoerseApp extends StatelessWidget {
   const FussballBoerseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const green = Color(0xFF087A45);
-    return MaterialApp(
-      title: 'Fußball-Börse Deutschland',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: green, brightness: Brightness.light),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F7F6),
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: Color(0xFF17231D)),
-        cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-      ),
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFFE9EEEB),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Fußball-Börse Deutschland',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        builder: (context, child) => ColoredBox(
+          color: const Color(0xFFDDE7E1),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+          ),
         ),
-      ),
-      home: const HomeScreen(),
-    );
-  }
-}
-
-class Offer {
-  Offer({required this.id, required this.clubId, required this.club, required this.team, required this.city, required this.state, required this.date, required this.kindLabel, required this.notes});
-
-  factory Offer.fromMap(Map<String, dynamic> m) {
-    final club = m['clubs'];
-    final team = m['teams'];
-    final kind = m['kind'] as String? ?? '';
-    return Offer(
-      id: '${m['id']}',
-      clubId: '${m['club_id']}',
-      club: club is Map ? (club['name'] as String? ?? 'Verein') : 'Verein',
-      team: team is Map ? '${team['name']} (${team['age_group']})' : '',
-      city: m['venue_city'] as String? ?? '',
-      state: m['federal_state'] as String? ?? '',
-      date: germanDate(m['match_date'] as String? ?? ''),
-      kindLabel: kind == 'opponent_needed' ? 'Gegner gesucht' : (kind == 'match_offered' ? 'Spiel angeboten' : 'Anfrage'),
-      notes: m['notes'] as String? ?? '',
-    );
-  }
-
-  final String id, clubId, club, team, city, state, date, kindLabel, notes;
+        home: const HomeScreen(),
+      );
 }
 
 class HomeScreen extends StatefulWidget {
@@ -75,7 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   String _query = '';
   String _kind = 'Alle';
+  String _state = 'Alle Bundesländer';
   late Future<List<Offer>> _future;
+  Set<String> _myClubs = <String>{};
   StreamSubscription<AuthState>? _sub;
 
   @override
@@ -83,8 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _future = _loadOffers();
     ensureProfile();
+    _loadMyClubs();
     _sub = db.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.signedIn) ensureProfile();
+      _loadMyClubs();
       if (mounted) setState(() {});
     });
   }
@@ -96,20 +72,45 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<List<Offer>> _loadOffers() async {
-    final rows = await db
-        .from('match_posts')
-        .select('id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name), teams(name, age_group)')
-        .eq('status', 'open')
-        .gte('match_date', isoDate(DateTime.now()))
-        .order('match_date');
+    final rows = await db.from('match_posts').select(offerColumns).eq('status', 'open').gte('match_date', isoDate(DateTime.now())).order('match_date');
     return (rows as List).map((r) => Offer.fromMap(r as Map<String, dynamic>)).toList();
   }
 
   void _reload() => setState(() => _future = _loadOffers());
 
+  Future<void> _loadMyClubs() async {
+    final user = db.auth.currentUser;
+    if (user == null) {
+      if (mounted) setState(() => _myClubs = <String>{});
+      return;
+    }
+    try {
+      final rows = await db.from('club_memberships').select('club_id').eq('user_id', user.id);
+      final ids = {for (final r in (rows as List)) '${r['club_id']}'};
+      if (mounted) setState(() => _myClubs = ids);
+    } catch (_) {
+      // Die Liste wird beim nächsten Wechsel erneut versucht.
+    }
+  }
+
   bool _matches(Offer o) {
     final text = '${o.club} ${o.team} ${o.city} ${o.state} ${o.notes}'.toLowerCase();
-    return text.contains(_query.toLowerCase()) && (_kind == 'Alle' || o.kindLabel == _kind);
+    final stateOk = _state == 'Alle Bundesländer' || o.state == _state;
+    final kindOk = _kind == 'Alle' || o.kindLabel == _kind;
+    return text.contains(_query.toLowerCase()) && stateOk && kindOk;
+  }
+
+  Future<void> _pickState() async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Bundesland'),
+        children: [
+          for (final s in ['Alle Bundesländer', ...bundeslaender]) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, s), child: Text(s)),
+        ],
+      ),
+    );
+    if (result != null) setState(() => _state = result);
   }
 
   Future<void> _newOffer() async {
@@ -125,42 +126,64 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 16,
-        title: const Row(children: [
-          CircleAvatar(backgroundColor: Color(0xFF087A45), child: Icon(Icons.sports_soccer, color: Colors.white)),
-          SizedBox(width: 10),
-          Expanded(child: Text('FUSSBALL-BÖRSE\nDEUTSCHLAND', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, height: 1.05, letterSpacing: .35))),
-        ]),
-      ),
-      body: IndexedStack(index: _tab, children: [
-        _offersView(search: false),
-        _offersView(search: true),
-        const ClubTab(),
-        const MessagesTab(),
-        const ProfileTab(),
-      ]),
-      floatingActionButton: _tab == 0 || _tab == 1
-          ? FloatingActionButton.extended(onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (value) => setState(() => _tab = value),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Start'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Suchen'),
-          NavigationDestination(icon: Icon(Icons.shield_outlined), selectedIcon: Icon(Icons.shield), label: 'Verein'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'Nachrichten'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
-        ],
-      ),
-    );
+  Future<void> _edit(Offer o) async {
+    final changed = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => EditPostScreen(offer: o)));
+    if (changed == true && mounted) {
+      _reload();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Änderungen gespeichert.')));
+    }
   }
 
-  Widget _offersView({required bool search}) => RefreshIndicator(
+  Future<void> _delete(Offer o) async {
+    final done = await confirmDeleteOffer(context, o);
+    if (done && mounted) {
+      _reload();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Spielgesuch gelöscht.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          titleSpacing: 16,
+          title: Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [AppColors.green, AppColors.lawn])),
+              child: const Icon(Icons.sports_soccer, color: Colors.white, size: 22),
+            ),
+            const SizedBox(width: 10),
+            const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('FUSSBALL-BÖRSE', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: .6, height: 1.05)),
+              Text('DEUTSCHLAND', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: AppColors.green)),
+            ]),
+          ]),
+        ),
+        body: IndexedStack(index: _tab, children: [
+          _homeView(),
+          const TransferTab(),
+          const ClubTab(),
+          const MessagesTab(),
+          const ProfileTab(),
+        ]),
+        floatingActionButton: _tab == 0
+            ? FloatingActionButton.extended(heroTag: null, onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
+            : null,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (value) => setState(() => _tab = value),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Start'),
+            NavigationDestination(icon: Icon(Icons.swap_horiz), selectedIcon: Icon(Icons.swap_horizontal_circle), label: 'Transfers'),
+            NavigationDestination(icon: Icon(Icons.shield_outlined), selectedIcon: Icon(Icons.shield), label: 'Verein'),
+            NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'Nachrichten'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
+          ],
+        ),
+      );
+
+  Widget _homeView() => RefreshIndicator(
         onRefresh: () async {
           _reload();
           try {
@@ -170,116 +193,187 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FutureBuilder<List<Offer>>(
           future: _future,
           builder: (context, snap) {
-            final children = <Widget>[];
-            if (search) {
-              children.addAll(_searchHeader());
-            } else {
-              children.add(_hero());
-              children.add(const SizedBox(height: 22));
-            }
+            final children = <Widget>[_hero(), const SizedBox(height: 16), _filters()];
             if (snap.connectionState != ConnectionState.done) {
-              children.add(const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())));
+              children.add(const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())));
             } else if (snap.hasError) {
-              children.add(const InfoBox(title: 'Laden nicht möglich', body: 'Die Einträge konnten nicht geladen werden. Prüfe deine Internetverbindung und ziehe die Liste zum Aktualisieren nach unten.'));
+              children.add(const Padding(
+                padding: EdgeInsets.only(top: 16),
+                child: InfoBox(title: 'Laden nicht möglich', body: 'Die Einträge konnten nicht geladen werden. Prüfe deine Internetverbindung und ziehe die Liste zum Aktualisieren nach unten.'),
+              ));
             } else {
-              var offers = snap.data ?? <Offer>[];
-              if (search) offers = offers.where(_matches).toList();
+              final all = snap.data ?? <Offer>[];
+              final offers = all.where(_matches).toList();
+              children.add(SectionTitle('Aktuelle Spielgesuche', trailing: '${offers.length} ${offers.length == 1 ? 'Eintrag' : 'Einträge'}'));
               if (offers.isEmpty) {
                 children.add(InfoBox(
-                  title: 'Noch keine Spielgesuche',
-                  body: search ? 'Keine passenden Einträge gefunden. Ändere Suchbegriff oder Filter.' : 'Sobald freigegebene Vereine Spiele einstellen, erscheinen sie hier.',
+                  title: all.isEmpty ? 'Noch keine Spielgesuche' : 'Nichts gefunden',
+                  body: all.isEmpty ? 'Sobald freigegebene Vereine Spiele einstellen, erscheinen sie hier.' : 'Ändere Suchbegriff oder Filter.',
                 ));
               } else {
-                if (!search) {
-                  children.add(Row(children: [
-                    const Expanded(child: Text('Aktuelle Spielgesuche', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
-                    Text('${offers.length} Einträge', style: const TextStyle(color: Colors.black54)),
-                  ]));
-                  children.add(const SizedBox(height: 10));
-                }
                 children.addAll(offers.map(_offerCard));
               }
             }
-            return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: children);
+            return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 16, 16, 110), children: children);
           },
         ),
       );
 
-  Widget _hero() => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(colors: [Color(0xFF075B37), Color(0xFF11965A)])),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('DEIN NÄCHSTER GEGNER\nIST NUR EINEN KLICK ENTFERNT.', style: TextStyle(color: Colors.white, fontSize: 21, height: 1.2, fontWeight: FontWeight.w900)),
-          SizedBox(height: 10),
-          Text('Die Fußballbörse für Vereine in ganz Deutschland.', style: TextStyle(color: Colors.white, fontSize: 14)),
+  Widget _hero() => PitchHero(
+        badge: 'KOSTENLOS FÜR ALLE VEREINE',
+        title: 'Dein nächster Gegner ist nur einen Klick entfernt.',
+        subtitle: 'Testspiele anbieten, Ersatzgegner finden und Spieler suchen – bundesweit.',
+        child: Wrap(spacing: 10, runSpacing: 10, children: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.deep),
+            onPressed: _newOffer,
+            icon: const Icon(Icons.add),
+            label: const Text('Spiel anbieten'),
+          ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+            onPressed: () => setState(() => _tab = 1),
+            icon: const Icon(Icons.swap_horiz),
+            label: const Text('Transfermarkt'),
+          ),
         ]),
       );
 
-  List<Widget> _searchHeader() => [
-        const Text('Deutschlandweite Suche', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 12),
-        TextField(
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Verein, Ort oder Bundesland', filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
-          onChanged: (v) => setState(() => _query = v),
-        ),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, children: ['Alle', 'Gegner gesucht', 'Spiel angeboten'].map((k) => ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k))).toList()),
-        const SizedBox(height: 16),
-      ];
+  Widget _filters() => AppCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: 'Verein, Ort oder Stichwort',
+              filled: true,
+              fillColor: AppColors.mist,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            ),
+            onChanged: (v) => setState(() => _query = v),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            for (final k in ['Alle', 'Gegner gesucht', 'Spiel angeboten']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
+          ]),
+          const SizedBox(height: 4),
+          ActionChip(avatar: const Icon(Icons.map_outlined, size: 18), label: Text(_state), onPressed: _pickState),
+        ]),
+      );
 
-  Widget _offerCard(Offer o) => Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Expanded(child: Text(o.club, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))), _tag(o.kindLabel)]),
-            const SizedBox(height: 8),
-            Row(children: [
-              const Icon(Icons.groups_outlined, size: 17, color: Colors.black54),
-              const SizedBox(width: 6),
-              Flexible(child: Text(o.team)),
-              const SizedBox(width: 14),
-              const Icon(Icons.location_on_outlined, size: 17, color: Colors.black54),
-              const SizedBox(width: 4),
-              Expanded(child: Text('${o.city} · ${o.state}')),
+  Widget _offerCard(Offer o) {
+    final mine = _myClubs.contains(o.clubId);
+    return AppCard(
+      accent: o.seeksOpponent ? AppColors.green : AppColors.blue,
+      onTap: () => _openDetails(o),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Crest(o.club),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(o.club, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5, color: AppColors.ink)),
+              const SizedBox(height: 2),
+              Text(o.team, style: const TextStyle(color: AppColors.muted, fontSize: 13.5)),
             ]),
-            const SizedBox(height: 6),
-            Row(children: [const Icon(Icons.calendar_month_outlined, size: 17, color: Colors.black54), const SizedBox(width: 6), Text(o.date)]),
-            if (o.notes.isNotEmpty) ...[const SizedBox(height: 9), Text(o.notes)],
-            const SizedBox(height: 10),
-            Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _showDetails(o), icon: const Icon(Icons.arrow_forward), label: const Text('Details / Kontakt'))),
+          ),
+          TagChip(o.kindLabel, color: o.seeksOpponent ? AppColors.green : AppColors.blue),
+        ]),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          InfoPill(Icons.calendar_month_outlined, o.date),
+          InfoPill(Icons.location_on_outlined, '${o.city} · ${o.state}'),
+        ]),
+        if (o.notes.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(o.notes, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.35)),
+        ],
+        if (mine)
+          const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: Text('Dein Verein', style: TextStyle(color: AppColors.green, fontWeight: FontWeight.w700, fontSize: 12.5)),
+          ),
+      ]),
+    );
+  }
+
+  void _openDetails(Offer o) {
+    final mine = _myClubs.contains(o.clubId);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Crest(o.club, size: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(o.club, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: AppColors.ink)),
+                  Text(o.team, style: const TextStyle(color: AppColors.muted)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            TagChip(o.kindLabel, color: o.seeksOpponent ? AppColors.green : AppColors.blue),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              InfoPill(Icons.calendar_month_outlined, o.date),
+              InfoPill(Icons.location_on_outlined, '${o.city} · ${o.state}'),
+            ]),
+            if (o.notes.isNotEmpty) ...[const SizedBox(height: 14), Text(o.notes, style: const TextStyle(height: 1.4))],
+            const SizedBox(height: 20),
+            if (mine)
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      _edit(o);
+                    },
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Bearbeiten'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB3261E)),
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      _delete(o);
+                    },
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Löschen'),
+                  ),
+                ),
+              ])
+            else ...[
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  startConversation(context, otherClubId: o.clubId, otherClubName: o.club, postId: o.id);
+                },
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('Nachricht senden'),
+              ),
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  reportContent(context, 'post', o.id);
+                },
+                icon: const Icon(Icons.flag_outlined),
+                label: const Text('Melden'),
+              ),
+            ],
           ]),
         ),
-      );
-
-  Widget _tag(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(color: text == 'Gegner gesucht' ? const Color(0xFFE6F4EC) : const Color(0xFFEAF0FA), borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: text == 'Gegner gesucht' ? const Color(0xFF087A45) : const Color(0xFF345B91))),
-      );
-
-  void _showDetails(Offer o) => showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(o.club),
-          content: Text('${o.kindLabel}\n${o.team}\n${o.city} · ${o.state}\nTermin: ${o.date}\n\n${o.notes}'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                reportContent(context, 'post', o.id);
-              },
-              child: const Text('Melden'),
-            ),
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Schließen')),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                startConversation(context, otherClubId: o.clubId, otherClubName: o.club, postId: o.id);
-              },
-              child: const Text('Nachricht senden'),
-            ),
-          ],
-        ),
-      );
+      ),
+    );
+  }
 }

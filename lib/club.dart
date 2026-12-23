@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'manage.dart';
 
 String clubStatusLabel(String status) {
   switch (status) {
@@ -62,8 +63,13 @@ class _ClubTabState extends State<ClubTab> {
     }
   }
 
+  Future<void> _editClub(String clubId) async {
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => EditClubScreen(clubId: clubId)));
+    if (ok == true && mounted) _refresh();
+  }
+
   void _openTeams(String clubId, String clubName) {
-    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TeamsScreen(clubId: clubId, clubName: clubName)));
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => TeamsManageScreen(clubId: clubId, clubName: clubName)));
   }
 
   @override
@@ -104,6 +110,12 @@ class _ClubTabState extends State<ClubTab> {
           }
           children.add(const SizedBox(height: 12));
           children.add(FilledButton.icon(onPressed: _register, icon: const Icon(Icons.add), label: const Text('Verein registrieren')));
+          children.add(const SizedBox(height: 8));
+          children.add(OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const MineScreen())),
+            icon: const Icon(Icons.list_alt_outlined),
+            label: const Text('Meine Einträge verwalten'),
+          ));
           return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: children);
         },
       ),
@@ -129,10 +141,10 @@ class _ClubTabState extends State<ClubTab> {
           if (status == 'pending')
             const Padding(padding: EdgeInsets.only(top: 8), child: Text('Dein Antrag wird geprüft. Nach der Freigabe kannst du Mannschaften anlegen.')),
           if (canManage)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(onPressed: () => _openTeams('${club['id']}', '${club['name']}'), icon: const Icon(Icons.groups_outlined), label: const Text('Mannschaften')),
-            ),
+            Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
+              TextButton.icon(onPressed: () => _editClub('${club['id']}'), icon: const Icon(Icons.edit_outlined), label: const Text('Bearbeiten')),
+              TextButton.icon(onPressed: () => _openTeams('${club['id']}', '${club['name']}'), icon: const Icon(Icons.groups_outlined), label: const Text('Mannschaften')),
+            ]),
         ]),
       ),
     );
