@@ -1,0 +1,54 @@
+name: Windows-App bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Windows-Ordner anlegen
+        run: flutter create --platforms=windows --org de.fussballboerse .
+
+      - name: Fenstertitel setzen
+        shell: pwsh
+        run: |
+          (Get-Content windows/runner/main.cpp) -replace 'L"fussball_boerse_deutschland"', 'L"Fussball-Boerse Deutschland"' | Set-Content windows/runner/main.cpp
+          Select-String -Path windows/runner/main.cpp -Pattern 'window.Create'
+
+      - name: Pakete laden
+        run: flutter pub get
+
+      - name: App-Symbol erzeugen
+        continue-on-error: true
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-windows.yaml
+
+      - name: Windows bauen
+        run: flutter build windows --release
+
+      - name: ZIP packen
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build/windows -Recurse -Filter fussball_boerse_deutschland.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Keine EXE gefunden' }
+          Write-Host "Ordner: $($exe.Directory.FullName)"
+          Compress-Archive -Path "$($exe.Directory.FullName)\*" -DestinationPath Fussball-Boerse-Windows.zip
+          Get-Item Fussball-Boerse-Windows.zip | Select-Object Name, Length
+
+      - name: Als Testversion bereitstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-${{ github.run_number }}
+          name: Windows Testversion ${{ github.run_number }}
+          prerelease: true
+          files: Fussball-Boerse-Windows.zip
