@@ -9,7 +9,7 @@ import 'theme.dart';
 const pitchSurfaces = ['Kunstrasen', 'Naturrasen', 'Hartplatz', 'Halle', 'Sonstiges'];
 const pitchSizes = ['Großfeld', 'Halbfeld', 'Kleinfeld'];
 const pitchColumns =
-    'id, club_id, created_by, title, surface, pitch_size, price_per_hour, federal_state, city, postal_code, available_times, floodlight, changing_rooms, description, contact_info, status, expires_at, clubs(name, postal_code)';
+    'id, club_id, created_by, title, surface, pitch_size, price_per_hour, federal_state, city, postal_code, available_times, floodlight, changing_rooms, open_from, open_to, description, contact_info, status, expires_at, clubs(name, postal_code)';
 
 String euro(num v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
 
@@ -33,6 +33,8 @@ class Pitch {
         times = m['available_times'] as String?,
         floodlight = m['floodlight'] == true,
         rooms = m['changing_rooms'] == true,
+        openFrom = (m['open_from'] as num?)?.toInt() ?? 8,
+        openTo = (m['open_to'] as num?)?.toInt() ?? 22,
         description = m['description'] as String?,
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : 'Verein',
@@ -49,6 +51,7 @@ class Pitch {
   final String? size, ownPlz, times, description, contact;
   final double price;
   final bool floodlight, rooms;
+  final int openFrom, openTo;
   final DateTime? expiresAt;
 
   String get priceText => price == 0 ? 'kostenlos' : '${euro(price)} / Std.';
@@ -361,6 +364,15 @@ class _PitchMarketScreenState extends State<PitchMarketScreen> {
             Text('Die Fußball-Börse vermittelt nur den Kontakt. Preis, Vertrag und Bezahlung vereinbart ihr direkt zwischen den Vereinen.', style: TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.35)),
             if (days != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Noch $days Tage sichtbar', style: TextStyle(color: AppColors.muted, fontSize: 12.5))),
             const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => PitchCalendarScreen(pitch: p, canEdit: mine)));
+              },
+              icon: const Icon(Icons.calendar_month),
+              label: Text(mine ? 'Belegungskalender pflegen' : 'Belegungskalender ansehen'),
+            ),
+            const SizedBox(height: 10),
             if (mine)
               Row(children: [
                 Expanded(
@@ -432,6 +444,8 @@ class _CreatePitchScreenState extends State<CreatePitchScreen> {
   late final TextEditingController _times = TextEditingController(text: widget.existing?.times ?? '');
   late final TextEditingController _desc = TextEditingController(text: widget.existing?.description ?? '');
   late final TextEditingController _contact = TextEditingController(text: widget.existing?.contact ?? '');
+  late int _from = widget.existing?.openFrom ?? 8;
+  late int _to = widget.existing?.openTo ?? 22;
   late bool _floodlight = widget.existing?.floodlight ?? false;
   late bool _rooms = widget.existing?.rooms ?? false;
   late bool _consent = widget.existing != null;
@@ -502,6 +516,10 @@ class _CreatePitchScreenState extends State<CreatePitchScreen> {
       setState(() => _error = 'Der Stundenpreis muss zwischen 0 und 2000 Euro liegen.');
       return;
     }
+    if (_to <= _from) {
+      setState(() => _error = 'Das Ende der Vermietzeit muss nach dem Beginn liegen.');
+      return;
+    }
     final plz = _plz.text.trim();
     if (plz.isNotEmpty && !RegExp(r'^[0-9]{5}$').hasMatch(plz)) {
       setState(() => _error = 'Die Postleitzahl muss aus 5 Ziffern bestehen.');
@@ -524,6 +542,8 @@ class _CreatePitchScreenState extends State<CreatePitchScreen> {
       'city': _city.text.trim(),
       'postal_code': plz.isEmpty ? null : plz,
       'available_times': _nullIfEmpty(_times.text),
+      'open_from': _from,
+      'open_to': _to,
       'floodlight': _floodlight,
       'changing_rooms': _rooms,
       'description': _nullIfEmpty(_desc.text),
@@ -596,6 +616,12 @@ class _CreatePitchScreenState extends State<CreatePitchScreen> {
               TextField(controller: _plz, keyboardType: TextInputType.number, maxLength: 5, decoration: const InputDecoration(labelText: 'Postleitzahl des Platzes (empfohlen)', helperText: 'Für die Umkreissuche der Mieter.', border: OutlineInputBorder())),
               const SizedBox(height: 4),
               TextField(controller: _times, maxLines: 3, maxLength: 300, decoration: const InputDecoration(labelText: 'Wann ist der Platz frei? (optional)', hintText: 'z. B. Mo bis Fr 17 bis 22 Uhr, Sa und So ganztags', border: OutlineInputBorder())),
+              Row(children: [
+                Expanded(child: PickerField(label: 'Vermietbar ab', value: '${_from.toString().padLeft(2, '0')}:00', options: [for (var h = 0; h < 24; h++) '${h.toString().padLeft(2, '0')}:00'], onSelected: (v) => setState(() => _from = int.parse(v.substring(0, 2))))),
+                const SizedBox(width: 12),
+                Expanded(child: PickerField(label: 'Vermietbar bis', value: '${_to.toString().padLeft(2, '0')}:00', options: [for (var h = 1; h <= 24; h++) '${h.toString().padLeft(2, '0')}:00'], onSelected: (v) => setState(() => _to = int.parse(v.substring(0, 2))))),
+              ]),
+              const Padding(padding: EdgeInsets.only(top: 4, bottom: 6), child: Text('In diesem Zeitfenster zeigt der Kalender frei (grün) oder belegt (rot).', style: TextStyle(fontSize: 12.5))),
               SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Flutlicht vorhanden'), value: _floodlight, onChanged: (v) => setState(() => _floodlight = v)),
               SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Kabinen vorhanden'), value: _rooms, onChanged: (v) => setState(() => _rooms = v)),
               const SizedBox(height: 8),
@@ -625,4 +651,250 @@ class _CreatePitchScreenState extends State<CreatePitchScreen> {
           },
         ),
       );
+}
+
+
+const _green = Color(0xFF2BB673);
+const _red = Color(0xFFE5534B);
+const _amber = Color(0xFFFFB020);
+const _monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+class PitchCalendarScreen extends StatefulWidget {
+  const PitchCalendarScreen({super.key, required this.pitch, required this.canEdit});
+  final Pitch pitch;
+  final bool canEdit;
+  @override
+  State<PitchCalendarScreen> createState() => _PitchCalendarScreenState();
+}
+
+class _PitchCalendarScreenState extends State<PitchCalendarScreen> {
+  late DateTime _today = _day(DateTime.now());
+  late DateTime _month = DateTime(_today.year, _today.month);
+  late DateTime _selected = _today;
+  final Map<String, Set<int>> _busy = {};
+  bool _loading = true;
+  bool _failed = false;
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Pitch get _p => widget.pitch;
+  int get _window => _p.openTo - _p.openFrom;
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final first = DateTime(_month.year, _month.month, 1);
+      final last = DateTime(_month.year, _month.month + 1, 0);
+      final rows = await db.from('pitch_slots').select('slot_date, hour').eq('pitch_id', _p.id).gte('slot_date', isoDate(first)).lte('slot_date', isoDate(last));
+      _busy.removeWhere((k, _) => k.startsWith('${_month.year.toString().padLeft(4, '0')}-${_month.month.toString().padLeft(2, '0')}'));
+      for (final r in (rows as List)) {
+        _busy.putIfAbsent('${r['slot_date']}', () => <int>{}).add((r['hour'] as num).toInt());
+      }
+      if (mounted) setState(() => _loading = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  Set<int> _busyOf(DateTime d) => (_busy[isoDate(d)] ?? <int>{}).where((h) => h >= _p.openFrom && h < _p.openTo).toSet();
+
+  Color _statusColor(DateTime d) {
+    final n = _busyOf(d).length;
+    if (n == 0) return _green;
+    return n >= _window ? _red : _amber;
+  }
+
+  void _changeMonth(int delta) {
+    final m = DateTime(_month.year, _month.month + delta);
+    final min = DateTime(_today.year, _today.month);
+    final max = DateTime(_today.year, _today.month + 6);
+    if (m.isBefore(min) || m.isAfter(max)) return;
+    setState(() {
+      _month = m;
+      _selected = (m.year == _today.year && m.month == _today.month) ? _today : DateTime(m.year, m.month, 1);
+    });
+    _load();
+  }
+
+  void _msg(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+  bool get _editable => widget.canEdit && !_selected.isBefore(_today);
+
+  Future<void> _toggle(int h) async {
+    if (!_editable) return;
+    final key = isoDate(_selected);
+    final set = _busy.putIfAbsent(key, () => <int>{});
+    final wasBusy = set.contains(h);
+    setState(() => wasBusy ? set.remove(h) : set.add(h));
+    try {
+      if (wasBusy) {
+        await db.from('pitch_slots').delete().eq('pitch_id', _p.id).eq('slot_date', key).eq('hour', h);
+      } else {
+        await db.from('pitch_slots').insert({'pitch_id': _p.id, 'slot_date': key, 'hour': h, 'created_by': db.auth.currentUser!.id});
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => wasBusy ? set.add(h) : set.remove(h));
+      _msg(friendlyError(e));
+    }
+  }
+
+  Future<void> _setWholeDay(bool busy) async {
+    if (!_editable) return;
+    final key = isoDate(_selected);
+    final before = {...(_busy[key] ?? <int>{})};
+    final hours = [for (var h = _p.openFrom; h < _p.openTo; h++) h];
+    setState(() => _busy[key] = busy ? {...before, ...hours} : before.where((h) => !hours.contains(h)).toSet());
+    try {
+      if (busy) {
+        final uid = db.auth.currentUser!.id;
+        await db.from('pitch_slots').upsert([for (final h in hours) {'pitch_id': _p.id, 'slot_date': key, 'hour': h, 'created_by': uid}], onConflict: 'pitch_id,slot_date,hour', ignoreDuplicates: true);
+      } else {
+        await db.from('pitch_slots').delete().eq('pitch_id', _p.id).eq('slot_date', key).gte('hour', _p.openFrom).lt('hour', _p.openTo);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy[key] = before);
+      _msg(friendlyError(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Belegungskalender')),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+          Text(_p.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+          Text('${_p.clubName} · ${_p.priceText}', style: TextStyle(color: AppColors.muted)),
+          const SizedBox(height: 14),
+          AppCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(children: [
+              Row(children: [
+                IconButton(onPressed: () => _changeMonth(-1), icon: const Icon(Icons.chevron_left)),
+                Expanded(child: Center(child: Text('${_monthNames[_month.month - 1]} ${_month.year}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)))),
+                IconButton(onPressed: () => _changeMonth(1), icon: const Icon(Icons.chevron_right)),
+              ]),
+              const SizedBox(height: 6),
+              Row(children: [for (final d in ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']) Expanded(child: Center(child: Text(d, style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700, fontSize: 12.5))))]),
+              const SizedBox(height: 6),
+              _grid(),
+              const SizedBox(height: 10),
+              Wrap(spacing: 14, runSpacing: 6, children: const [
+                _Legend(_green, 'frei'),
+                _Legend(_amber, 'teilweise belegt'),
+                _Legend(_red, 'belegt'),
+              ]),
+              if (_loading) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
+              if (_failed) const Padding(padding: EdgeInsets.only(top: 10), child: Text('Der Kalender konnte nicht geladen werden. Prüfe deine Internetverbindung.', style: TextStyle(color: _red))),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          _dayView(),
+        ]),
+      );
+
+  Widget _grid() {
+    final first = DateTime(_month.year, _month.month, 1);
+    final days = DateTime(_month.year, _month.month + 1, 0).day;
+    final lead = first.weekday - 1;
+    final cells = <Widget>[for (var i = 0; i < lead; i++) const SizedBox.shrink()];
+    for (var d = 1; d <= days; d++) {
+      final date = DateTime(_month.year, _month.month, d);
+      final past = date.isBefore(_today);
+      final sel = date == _selected;
+      final c = past ? AppColors.muted : _statusColor(date);
+      cells.add(GestureDetector(
+        onTap: () => setState(() => _selected = date),
+        child: Container(
+          margin: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: past ? 0.10 : 0.30),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: sel ? accent(context) : c.withValues(alpha: past ? 0.15 : 0.7), width: sel ? 2.6 : 1),
+          ),
+          child: Center(child: Text('$d', style: TextStyle(fontWeight: FontWeight.w700, color: past ? AppColors.muted : null))),
+        ),
+      ));
+    }
+    return GridView.count(crossAxisCount: 7, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), children: cells);
+  }
+
+  Widget _dayView() {
+    final busy = _busyOf(_selected);
+    final past = _selected.isBefore(_today);
+    final title = '${_selected.day}. ${_monthNames[_selected.month - 1]} ${_selected.year}';
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+        const SizedBox(height: 2),
+        Text(past ? 'Vergangener Tag' : '${_window - busy.length} von $_window Stunden frei', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (var h = _p.openFrom; h < _p.openTo; h++)
+            _hourChip(h, busy.contains(h), past),
+        ]),
+        const SizedBox(height: 14),
+        if (widget.canEdit && !past) ...[
+          const Text('Tippe auf eine Stunde, um sie als belegt oder frei zu markieren.', style: TextStyle(fontSize: 12.5)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            OutlinedButton.icon(onPressed: () => _setWholeDay(true), icon: const Icon(Icons.block, size: 18), label: const Text('Ganzer Tag belegt')),
+            OutlinedButton.icon(onPressed: () => _setWholeDay(false), icon: const Icon(Icons.check_circle_outline, size: 18), label: const Text('Ganzer Tag frei')),
+          ]),
+        ] else if (!widget.canEdit && !past)
+          FilledButton.icon(
+            onPressed: () => startConversation(context, otherClubId: _p.clubId, otherClubName: _p.clubName, pitchId: _p.id),
+            icon: const Icon(Icons.chat_bubble_outline),
+            label: const Text('Zeit per Nachricht anfragen'),
+          ),
+      ]),
+    );
+  }
+
+  Widget _hourChip(int h, bool busy, bool past) {
+    final c = past ? AppColors.muted : (busy ? _red : _green);
+    return GestureDetector(
+      onTap: () => _toggle(h),
+      child: Container(
+        width: 104,
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: past ? 0.10 : 0.28),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: c.withValues(alpha: past ? 0.2 : 0.85), width: 1.4),
+        ),
+        child: Column(children: [
+          Text('$h–${h + 1} Uhr', style: TextStyle(fontWeight: FontWeight.w800, color: past ? AppColors.muted : null)),
+          Text(past ? '' : (busy ? 'belegt' : 'frei'), style: TextStyle(fontSize: 12, color: past ? AppColors.muted : c, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.color, this.label);
+  final Color color;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 16, height: 16, decoration: BoxDecoration(color: color.withValues(alpha: 0.35), border: Border.all(color: color, width: 1.4), borderRadius: BorderRadius.circular(5))),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(fontSize: 13)),
+      ]);
 }
