@@ -129,7 +129,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
           PickerField(label: 'Bundesland *', value: _state, options: bundeslaender, onSelected: (v) => setState(() => _state = v)),
           const SizedBox(height: 12),
           TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: 'Hinweise (optional)', border: OutlineInputBorder())),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFC0392B)))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
           const SizedBox(height: 16),
           FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Wird gespeichert ...' : 'Änderungen speichern')),
         ]),
@@ -216,7 +216,7 @@ class _MineScreenState extends State<MineScreen> {
                     Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                       TextButton.icon(onPressed: () => _editOffer(o), icon: const Icon(Icons.edit_outlined), label: const Text('Bearbeiten')),
                       TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: const Color(0xFFB3261E)),
+                        style: TextButton.styleFrom(foregroundColor: const Color(0xFFE5534B)),
                         onPressed: () => _deleteOffer(o),
                         icon: const Icon(Icons.delete_outline),
                         label: const Text('Löschen'),
@@ -235,7 +235,7 @@ class _MineScreenState extends State<MineScreen> {
                     Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                       TextButton.icon(onPressed: () => _editTransfer(t), icon: const Icon(Icons.edit_outlined), label: const Text('Bearbeiten')),
                       TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: const Color(0xFFB3261E)),
+                        style: TextButton.styleFrom(foregroundColor: const Color(0xFFE5534B)),
                         onPressed: () => _deleteTransfer(t),
                         icon: const Icon(Icons.delete_outline),
                         label: const Text('Löschen'),
@@ -356,10 +356,10 @@ class _EditClubScreenState extends State<EditClubScreen> {
                 const SizedBox(height: 12),
                 TextField(controller: _city, decoration: const InputDecoration(labelText: 'Ort *', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
-                TextField(controller: _postal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Postleitzahl (optional)', border: OutlineInputBorder())),
+                TextField(controller: _postal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Postleitzahl (empfohlen für die Umkreissuche)', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
                 TextField(controller: _website, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Webseite (optional)', border: OutlineInputBorder())),
-                if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFC0392B)))),
+                if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
                 const SizedBox(height: 16),
                 FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Wird gespeichert ...' : 'Änderungen speichern')),
               ]),
@@ -496,7 +496,7 @@ class _TeamDialogState extends State<TeamDialog> {
             TextField(controller: _name, decoration: InputDecoration(labelText: 'Name (z. B. Erste Herren)', errorText: _showError && _name.text.trim().isEmpty ? 'Pflichtfeld' : null)),
             const SizedBox(height: 14),
             PickerField(label: 'Altersklasse', value: _age, options: ageGroups, onSelected: (v) => setState(() => _age = v)),
-            if (_showError && _age == null) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Bitte Altersklasse wählen.', style: TextStyle(color: Color(0xFFC0392B), fontSize: 12))),
+            if (_showError && _age == null) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Bitte Altersklasse wählen.', style: TextStyle(color: Color(0xFFE5534B), fontSize: 12))),
           ]),
         ),
         actions: [

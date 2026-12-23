@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppColors {
   static const green = Color(0xFF0B7A43);
@@ -8,7 +9,123 @@ class AppColors {
   static const blue = Color(0xFF345B91);
   static const ink = Color(0xFF14231B);
   static const mist = Color(0xFFF1F6F2);
-  static const muted = Color(0xFF5C6B63);
+  static const muted = Color(0xFF7F8E86);
+  static const neon = Color(0xFF39FF88);
+  static const neonCyan = Color(0xFF00E5FF);
+  static const night = Color(0xFF070A10);
+  static const panel = Color(0xFF0E141C);
+  static const panelHigh = Color(0xFF18212C);
+}
+
+bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+Color fieldColor(BuildContext c) => isDark(c) ? AppColors.panelHigh : AppColors.mist;
+
+final ValueNotifier<ThemeMode> themeModeNotifier = ValueNotifier<ThemeMode>(ThemeMode.dark);
+
+Future<void> loadThemeMode() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final v = p.getString('theme_mode');
+    themeModeNotifier.value = v == 'light' ? ThemeMode.light : (v == 'system' ? ThemeMode.system : ThemeMode.dark);
+  } catch (_) {}
+}
+
+Future<void> setThemeMode(ThemeMode m) async {
+  themeModeNotifier.value = m;
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('theme_mode', m == ThemeMode.light ? 'light' : (m == ThemeMode.system ? 'system' : 'dark'));
+  } catch (_) {}
+}
+
+ThemeData buildDarkTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: AppColors.neon, brightness: Brightness.dark).copyWith(
+    primary: AppColors.neon,
+    onPrimary: Colors.black,
+    secondary: AppColors.neonCyan,
+    surface: AppColors.panel,
+    surfaceContainerHighest: AppColors.panelHigh,
+    outline: AppColors.neon.withValues(alpha: 0.5),
+  );
+  final neonSide = BorderSide(color: AppColors.neon.withValues(alpha: 0.55), width: 1.2);
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: AppColors.night,
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppColors.night,
+      foregroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      shape: Border(bottom: BorderSide(color: AppColors.neon.withValues(alpha: 0.4))),
+    ),
+    cardTheme: CardThemeData(
+      color: AppColors.panel,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: neonSide),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.night,
+      indicatorColor: AppColors.neon.withValues(alpha: 0.2),
+      surfaceTintColor: Colors.transparent,
+      labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.neon,
+        foregroundColor: Colors.black,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.neon,
+        side: neonSide,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: AppColors.neon)),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: AppColors.neon,
+      foregroundColor: Colors.black,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.panelHigh,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.neon.withValues(alpha: 0.3))),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.neon, width: 1.6)),
+    ),
+    chipTheme: ChipThemeData(
+      side: BorderSide(color: AppColors.neon.withValues(alpha: 0.4)),
+      backgroundColor: AppColors.panel,
+      selectedColor: AppColors.neon.withValues(alpha: 0.25),
+      checkmarkColor: AppColors.neon,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.panel,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: neonSide),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.panel,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(26)), side: neonSide),
+    ),
+    listTileTheme: const ListTileThemeData(iconColor: AppColors.neon),
+    sliderTheme: const SliderThemeData(activeTrackColor: AppColors.neon, thumbColor: AppColors.neon),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.panelHigh,
+      contentTextStyle: const TextStyle(color: Colors.white),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: neonSide),
+    ),
+  );
 }
 
 ThemeData buildAppTheme() {
@@ -92,6 +209,9 @@ class PitchHero extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: Container(
+          foregroundDecoration: isDark(context)
+              ? BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: AppColors.neon.withValues(alpha: 0.8), width: 1.6))
+              : null,
           decoration: const BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.deep, AppColors.green, AppColors.lawn]),
           ),
@@ -125,17 +245,25 @@ class AppCard extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final dark = isDark(context);
+    final bg = dark ? AppColors.panel : Colors.white;
+    return Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: bg,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: const [BoxShadow(color: Color(0x1A064E2C), blurRadius: 18, offset: Offset(0, 6))],
+          border: dark ? Border.all(color: AppColors.neon.withValues(alpha: 0.5), width: 1.2) : null,
+          boxShadow: [
+            dark
+                ? BoxShadow(color: AppColors.neon.withValues(alpha: 0.2), blurRadius: 16, spreadRadius: 0.5)
+                : const BoxShadow(color: Color(0x1A064E2C), blurRadius: 18, offset: Offset(0, 6)),
+          ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(17),
           child: Material(
-            color: Colors.white,
+            color: bg,
             child: InkWell(
               onTap: onTap,
               child: Container(
@@ -147,6 +275,7 @@ class AppCard extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 class Crest extends StatelessWidget {
@@ -195,11 +324,11 @@ class InfoPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: AppColors.mist, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: fieldColor(context), borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 15, color: AppColors.green),
           const SizedBox(width: 5),
-          Flexible(child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.ink))),
+          Flexible(child: Text(text, style: const TextStyle(fontSize: 13))),
         ]),
       );
 }
@@ -213,7 +342,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 22, 2, 12),
         child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.ink))),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
           if (trailing != null) Text(trailing!, style: const TextStyle(color: AppColors.muted)),
         ]),
       );

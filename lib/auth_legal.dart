@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'admin.dart';
 import 'config.dart';
+import 'theme.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -163,6 +164,28 @@ class _ProfileTabState extends State<ProfileTab> {
       const SizedBox(height: 12),
       if (user == null) ..._authForm() else ..._account(user),
       const SizedBox(height: 16),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Darstellung', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            ValueListenableBuilder<ThemeMode>(
+              valueListenable: themeModeNotifier,
+              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dunkel')),
+                  ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Hell')),
+                  ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_outlined), label: Text('Auto')),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => setThemeMode(s.first),
+              ),
+            ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 8),
       Card(child: ListTile(leading: const Icon(Icons.info_outline), title: const Text('Impressum'), onTap: () => _openLegal('Impressum', impressumSections))),
       Card(child: ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Datenschutz'), onTap: () => _openLegal('Datenschutz', datenschutzSections))),
     ]);
@@ -191,6 +214,7 @@ class LegalScreen extends StatelessWidget {
 // Hinweis: Texte vor einer größeren Verbreitung rechtlich prüfen lassen.
 const impressumSections = <List<String>>[
   ['Hinweis', 'Stand: Dezember 2026.'],
+  ['Datenquellen', 'Die Koordinaten der Postleitzahlen für die Umkreissuche stammen von GeoNames (geonames.org) und stehen unter der Lizenz Creative Commons Attribution 4.0.'],
   ['Anbieter (Angaben gemäß § 5 DDG)', 'Waldemar Adamowicz\nVirchowstrasse 23\n02977 Hoyerswerda'],
   ['Kontakt', 'E-Mail: foresti@web.de'],
   ['Inhalte von Nutzern', 'Spielgesuche und Vereinsangaben werden von Nutzern eingestellt. Auf Hinweise zu rechtswidrigen Inhalten reagieren wir und entfernen sie.'],
@@ -199,6 +223,7 @@ const impressumSections = <List<String>>[
 
 const datenschutzSections = <List<String>>[
   ['Hinweis', 'Stand: Dezember 2026.'],
+  ['Umkreissuche und Darstellung', 'Für die Umkreissuche kannst du deine Postleitzahl eingeben. Sie und die Darstellungs-Einstellung (hell oder dunkel) werden nur lokal auf deinem Gerät gespeichert und nicht an uns übertragen. Die Entfernung wird auf deinem Gerät aus den Postleitzahlen berechnet. Die Postleitzahl eines Vereins ist eine freiwillige Angabe des Vereins und sichtbar, sobald der Verein freigegeben ist.'],
   ['Verantwortlicher', 'Waldemar Adamowicz, Virchowstrasse 23, 02977 Hoyerswerda, E-Mail: foresti@web.de'],
   ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst. Im Transfermarkt zusätzlich Position, Altersgruppe, Spielklasse, Ort, eine Beschreibung und eine freiwillige Kontaktangabe, aber keinen Namen.'],
   ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],

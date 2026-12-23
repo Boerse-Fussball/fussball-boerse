@@ -173,7 +173,7 @@ class _TransferTabState extends State<TransferTab> {
           width: size,
           height: size,
           decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFF1CC)),
-          child: Icon(Icons.person_search, color: const Color(0xFF9A6B00), size: size * 0.5),
+          child: Icon(Icons.person_search, color: const Color(0xFFC98A00), size: size * 0.5),
         )
       : Crest(t.clubName ?? 'Verein', size: size);
 
@@ -188,12 +188,12 @@ class _TransferTabState extends State<TransferTab> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.ink)),
+              Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               const SizedBox(height: 2),
               Text('${t.position} · ${t.ageGroup}', style: const TextStyle(color: AppColors.muted, fontSize: 13.5)),
             ]),
           ),
-          TagChip(t.isPlayer ? 'SPIELER' : 'VEREIN', color: t.isPlayer ? const Color(0xFF9A6B00) : AppColors.green),
+          TagChip(t.isPlayer ? 'SPIELER' : 'VEREIN', color: t.isPlayer ? const Color(0xFFC98A00) : AppColors.green),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -204,7 +204,7 @@ class _TransferTabState extends State<TransferTab> {
           const SizedBox(height: 10),
           Text(t.description!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.35)),
         ],
-        if (expired) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Abgelaufen', style: TextStyle(color: Color(0xFFB3261E), fontWeight: FontWeight.w700, fontSize: 12.5))),
+        if (expired) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Abgelaufen', style: TextStyle(color: Color(0xFFE5534B), fontWeight: FontWeight.w700, fontSize: 12.5))),
       ]),
     );
   }
@@ -215,7 +215,7 @@ class _TransferTabState extends State<TransferTab> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark(context) ? AppColors.panel : Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
@@ -224,13 +224,13 @@ class _TransferTabState extends State<TransferTab> {
             Row(children: [
               _avatar(t, size: 52),
               const SizedBox(width: 14),
-              Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: AppColors.ink))),
+              Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19))),
             ]),
             const SizedBox(height: 14),
             Wrap(spacing: 8, runSpacing: 8, children: [
               TagChip(t.position, color: AppColors.green),
               TagChip(t.ageGroup, color: AppColors.blue),
-              if (t.level != null && t.level!.isNotEmpty) TagChip(t.level!, color: const Color(0xFF9A6B00)),
+              if (t.level != null && t.level!.isNotEmpty) TagChip(t.level!, color: const Color(0xFFC98A00)),
             ]),
             const SizedBox(height: 12),
             InfoPill(Icons.location_on_outlined, '${t.city} · ${t.state}'),
@@ -240,7 +240,7 @@ class _TransferTabState extends State<TransferTab> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: AppColors.mist, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: fieldColor(context), borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Kontakt (freiwillig angegeben)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.muted)),
                   const SizedBox(height: 4),
@@ -266,7 +266,7 @@ class _TransferTabState extends State<TransferTab> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB3261E)),
+                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFE5534B)),
                     onPressed: () {
                       Navigator.pop(sheetContext);
                       _delete(t);
@@ -457,7 +457,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                     ? 'Ich bin mindestens 18 Jahre alt oder handle mit Einwilligung der Erziehungsberechtigten. Mein Gesuch darf für angemeldete Nutzer 90 Tage sichtbar sein.'
                     : 'Ich bin berechtigt, für den Verein zu handeln. Das Gesuch darf für angemeldete Nutzer 90 Tage sichtbar sein.'),
               ),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: Color(0xFFC0392B)))),
+              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
               const SizedBox(height: 14),
               FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'Wird gespeichert ...' : (widget.existing == null ? 'Veröffentlichen' : 'Änderungen speichern'))),
             ]);

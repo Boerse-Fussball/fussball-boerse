@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'theme.dart';
+
 // Diese beiden Werte sind für Apps gedacht und dürfen im Code stehen.
 // Der Zugriff wird durch die Datenbankregeln (Row Level Security) geschützt.
 const supabaseUrl = 'https://xgbpskqkyplaewyxvpoz.supabase.co';
@@ -70,7 +72,11 @@ class InfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0xFFEAF3EE), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: isDark(context) ? const Color(0xFF111B26) : const Color(0xFFEAF3EE),
+          borderRadius: BorderRadius.circular(16),
+          border: isDark(context) ? Border.all(color: AppColors.neonCyan.withValues(alpha: 0.5)) : null,
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),

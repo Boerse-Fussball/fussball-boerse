@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_legal.dart';
 import 'club.dart';
 import 'config.dart';
+import 'geo.dart';
 import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
@@ -14,6 +15,7 @@ import 'transfers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadThemeMode();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   runApp(const FussballBoerseApp());
 }
@@ -22,18 +24,23 @@ class FussballBoerseApp extends StatelessWidget {
   const FussballBoerseApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Fußball-Börse Deutschland',
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        builder: (context, child) => ColoredBox(
-          color: const Color(0xFFDDE7E1),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: themeModeNotifier,
+        builder: (context, mode, _) => MaterialApp(
+          title: 'Fußball-Börse Deutschland',
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(),
+          darkTheme: buildDarkTheme(),
+          themeMode: mode,
+          builder: (context, child) => ColoredBox(
+            color: isDark(context) ? AppColors.night : const Color(0xFFDDE7E1),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+            ),
           ),
+          home: const HomeScreen(),
         ),
-        home: const HomeScreen(),
       );
 }
 
@@ -57,6 +64,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _future = _loadOffers();
     ensureProfile();
+    Geo.init().then((_) {
+      if (mounted) setState(() {});
+    }).catchError((_) {});
     _loadMyClubs();
     _sub = db.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.signedIn) ensureProfile();
@@ -103,11 +113,30 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  String? _distLabel(Offer o) {
+    final d = Geo.distanceKm(Geo.myPlz, o.plz);
+    return d == null ? null : 'ca. ${d.round()} km entfernt';
+  }
+
+  Future<void> _pickLocation() async {
+    final changed = await showLocationDialog(context);
+    if (changed && mounted) setState(() {});
+  }
+
+  void _openNearby() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NearbyClubsScreen())).then((_) {
+        if (mounted) setState(() {});
+      });
+
   bool _matches(Offer o) {
     final text = '${o.club} ${o.team} ${o.city} ${o.state} ${o.notes}'.toLowerCase();
     final stateOk = _state == 'Alle Bundesländer' || o.state == _state;
     final kindOk = _kind == 'Alle' || o.kindLabel == _kind;
-    return text.contains(_query.toLowerCase()) && stateOk && kindOk;
+    var radiusOk = true;
+    if (Geo.radiusKm != null && Geo.myPlz != null) {
+      final d = Geo.distanceKm(Geo.myPlz, o.plz);
+      radiusOk = d != null && d <= Geo.radiusKm!;
+    }
+    return text.contains(_query.toLowerCase()) && stateOk && kindOk && radiusOk;
   }
 
   Future<void> _pickState() async {
@@ -257,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
               prefixIcon: const Icon(Icons.search),
               hintText: 'Verein, Ort oder Stichwort',
               filled: true,
-              fillColor: AppColors.mist,
+              fillColor: fieldColor(context),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
             ),
             onChanged: (v) => setState(() => _query = v),
@@ -267,7 +296,15 @@ class _HomeScreenState extends State<HomeScreen> {
             for (final k in ['Alle', 'Gegner gesucht', 'Spiel angeboten']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
           ]),
           const SizedBox(height: 4),
-          ActionChip(avatar: const Icon(Icons.map_outlined, size: 18), label: Text(_state), onPressed: _pickState),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            ActionChip(avatar: const Icon(Icons.map_outlined, size: 18), label: Text(_state), onPressed: _pickState),
+            ActionChip(
+              avatar: const Icon(Icons.my_location, size: 18),
+              label: Text(Geo.myPlz == null ? 'Standort (PLZ) festlegen' : 'PLZ ${Geo.myPlz} · ${Geo.radiusKm == null ? 'ohne Umkreis' : '${Geo.radiusKm!.round()} km'}'),
+              onPressed: _pickLocation,
+            ),
+            ActionChip(avatar: const Icon(Icons.groups_2_outlined, size: 18), label: const Text('Vereine in der Nähe'), onPressed: _openNearby),
+          ]),
         ]),
       );
 
@@ -282,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(o.club, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5, color: AppColors.ink)),
+              Text(o.club, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5)),
               const SizedBox(height: 2),
               Text(o.team, style: const TextStyle(color: AppColors.muted, fontSize: 13.5)),
             ]),
@@ -293,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           InfoPill(Icons.calendar_month_outlined, o.date),
           InfoPill(Icons.location_on_outlined, '${o.city} · ${o.state}'),
+          if (_distLabel(o) != null) InfoPill(Icons.near_me_outlined, _distLabel(o)!),
         ]),
         if (o.notes.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -312,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: isDark(context) ? AppColors.panel : Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
@@ -323,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(o.club, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19, color: AppColors.ink)),
+                  Text(o.club, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
                   Text(o.team, style: const TextStyle(color: AppColors.muted)),
                 ]),
               ),
@@ -352,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB3261E)),
+                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFE5534B)),
                     onPressed: () {
                       Navigator.pop(sheetContext);
                       _delete(o);
@@ -446,7 +484,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Neues Passwort (mind. 8 Zeichen)')),
           TextField(controller: _repeat, obscureText: true, decoration: const InputDecoration(labelText: 'Passwort wiederholen')),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Color(0xFFC0392B)))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
         ]),
         actions: [FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Wird gespeichert ...' : 'Speichern'))],
       );

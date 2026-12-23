@@ -3,7 +3,7 @@ import 'config.dart';
 const playingPositions = ['Torwart', 'Abwehr', 'Mittelfeld', 'Angriff', 'Egal'];
 const ageGroups = ['Bambini', 'F-Jugend', 'E-Jugend', 'D-Jugend', 'C-Jugend', 'B-Jugend', 'A-Jugend', 'Herren', 'Frauen', 'Alte Herren'];
 
-const offerColumns = 'id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name), teams(name, age_group)';
+const offerColumns = 'id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name, postal_code), teams(name, age_group)';
 const transferColumns = 'id, kind, club_id, created_by, playing_position, age_group, level, federal_state, city, description, contact_info, status, expires_at, clubs(name)';
 
 class Offer {
@@ -18,6 +18,7 @@ class Offer {
     required this.isoDate,
     required this.rawKind,
     required this.notes,
+    this.plz = '',
   });
 
   factory Offer.fromMap(Map<String, dynamic> m) {
@@ -35,10 +36,11 @@ class Offer {
       isoDate: iso,
       rawKind: m['kind'] as String? ?? '',
       notes: m['notes'] as String? ?? '',
+      plz: club is Map ? '${club['postal_code'] ?? ''}'.trim() : '',
     );
   }
 
-  final String id, clubId, club, team, city, state, date, isoDate, rawKind, notes;
+  final String id, clubId, club, team, city, state, date, isoDate, rawKind, notes, plz;
 
   bool get seeksOpponent => rawKind == 'opponent_needed';
   String get kindLabel => rawKind == 'opponent_needed' ? 'Gegner gesucht' : (rawKind == 'match_offered' ? 'Spiel angeboten' : 'Anfrage');

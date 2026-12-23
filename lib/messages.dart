@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'theme.dart';
 
 void _toast(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -244,6 +245,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scroll = ScrollController();
   List<Map<String, dynamic>> _messages = <Map<String, dynamic>>[];
   Timer? _timer;
+  RealtimeChannel? _channel;
   bool _loading = true;
   bool _sending = false;
   String? _error;
@@ -252,12 +254,23 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 6), (_) => _load());
+    _channel = db
+        .channel('chat-${widget.conversationId}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'messages',
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'conversation_id', value: widget.conversationId),
+          callback: (_) => _load(),
+        )
+        .subscribe();
+    _timer = Timer.periodic(const Duration(seconds: 20), (_) => _load());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    if (_channel != null) db.removeChannel(_channel!);
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -381,7 +394,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                 margin: const EdgeInsets.symmetric(vertical: 4),
                                 padding: const EdgeInsets.all(12),
                                 constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                                decoration: BoxDecoration(color: mine ? const Color(0xFFD6EFE1) : Colors.white, borderRadius: BorderRadius.circular(14)),
+                                decoration: BoxDecoration(color: mine ? (isDark(context) ? const Color(0xFF0F3D26) : const Color(0xFFD6EFE1)) : (isDark(context) ? AppColors.panel : Colors.white),
+          border: isDark(context) ? Border.all(color: (mine ? AppColors.neon : AppColors.neonCyan).withValues(alpha: 0.5)) : null, borderRadius: BorderRadius.circular(14)),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text('${m['body']}'),
                                   const SizedBox(height: 4),
@@ -407,7 +421,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     hintText: 'Nachricht schreiben',
                     counterText: '',
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: fieldColor(context),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
                   ),
                 ),
