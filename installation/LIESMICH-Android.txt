@@ -13,4 +13,4 @@ Wenn "App nicht installiert" erscheint: Loesche zuerst eine aeltere Version der 
 Updates: Spaetere Versionen installierst du einfach ueber die vorhandene App. Deine Anmeldung bleibt erhalten.
 
 Hilfe und Kontakt: foresti@web.de
-Webversion ohne Installation: https://waldiboy74.github.io/fussball-boerse/app/
+Webversion ohne Installation: https://boerse-fussball.github.io/fussball-boerse/app/

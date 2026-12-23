@@ -8,7 +8,7 @@ Die App ist kostenlos und nicht von Microsoft zertifiziert. Deshalb zeigt Window
 3. Oeffne den entpackten Ordner und starte die .exe-Datei mit Doppelklick.
 4. Wenn "Der Computer wurde durch Windows geschuetzt" erscheint, klicke auf "Weitere Informationen" und danach auf "Trotzdem ausfuehren".
 
-Wenn dein Virenscanner die Datei sperrt: Lade sie nur von der offiziellen Seite https://github.com/Waldiboy74/fussball-boerse/releases und gib sie im Scanner frei.
+Wenn dein Virenscanner die Datei sperrt: Lade sie nur von der offiziellen Seite https://github.com/Boerse-Fussball/fussball-boerse/releases und gib sie im Scanner frei.
 
 Hilfe und Kontakt: foresti@web.de
-Webversion ohne Installation: https://waldiboy74.github.io/fussball-boerse/app/
+Webversion ohne Installation: https://boerse-fussball.github.io/fussball-boerse/app/
