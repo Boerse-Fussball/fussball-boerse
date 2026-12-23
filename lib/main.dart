@@ -10,6 +10,7 @@ import 'geo.dart';
 import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
+import 'pitches.dart';
 import 'theme.dart';
 import 'transfers.dart';
 
@@ -288,6 +289,12 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => setState(() => _tab = 1),
             icon: const Icon(Icons.swap_horiz),
             label: const Text('Transfermarkt'),
+          ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PitchMarketScreen())),
+            icon: const Icon(Icons.stadium_outlined),
+            label: const Text('Platzbörse'),
           ),
         ]),
       );

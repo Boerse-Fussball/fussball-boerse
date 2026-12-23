@@ -73,7 +73,7 @@ class _ReportDialogState extends State<_ReportDialog> {
 }
 
 // Startet (oder öffnet) eine Unterhaltung mit dem Verein, der ein Gesuch eingestellt hat.
-Future<void> startConversation(BuildContext context, {required String otherClubId, required String otherClubName, required String postId}) async {
+Future<void> startConversation(BuildContext context, {required String otherClubId, required String otherClubName, String? postId, String? pitchId}) async {
   final user = db.auth.currentUser;
   if (user == null) {
     _toast(context, 'Bitte melde dich zuerst im Bereich Profil an.');
@@ -108,12 +108,13 @@ Future<void> startConversation(BuildContext context, {required String otherClubI
       if (chosen == null) return;
       myClub = names.entries.firstWhere((e) => e.value == chosen).key;
     }
-    final existing = await db.from('conversations').select('id').eq('club_a', myClub).eq('club_b', otherClubId).eq('post_id', postId).maybeSingle();
+    final base = db.from('conversations').select('id').eq('club_a', myClub).eq('club_b', otherClubId);
+    final existing = await (pitchId != null ? base.eq('pitch_id', pitchId) : base.eq('post_id', postId ?? '')).maybeSingle();
     final String conversationId;
     if (existing != null) {
       conversationId = '${existing['id']}';
     } else {
-      final created = await db.from('conversations').insert({'club_a': myClub, 'club_b': otherClubId, 'post_id': postId}).select('id').single();
+      final created = await db.from('conversations').insert({'club_a': myClub, 'club_b': otherClubId, if (postId != null) 'post_id': postId, if (pitchId != null) 'pitch_id': pitchId}).select('id').single();
       conversationId = '${created['id']}';
     }
     if (!context.mounted) return;

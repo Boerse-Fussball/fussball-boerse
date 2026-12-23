@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'manage.dart';
+import 'pitches.dart';
 
 String clubStatusLabel(String status) {
   switch (status) {
@@ -115,6 +116,12 @@ class _ClubTabState extends State<ClubTab> {
             onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const MineScreen())),
             icon: const Icon(Icons.list_alt_outlined),
             label: const Text('Meine Einträge verwalten'),
+          ));
+          children.add(const SizedBox(height: 8));
+          children.add(OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PitchMarketScreen())),
+            icon: const Icon(Icons.stadium_outlined),
+            label: const Text('Platzbörse: Platz anbieten oder mieten'),
           ));
           return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: children);
         },
