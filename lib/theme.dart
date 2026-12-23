@@ -10,14 +10,15 @@ class AppColors {
   static const ink = Color(0xFF14231B);
   static const mist = Color(0xFFF1F6F2);
   static const muted = Color(0xFF7F8E86);
-  static const neon = Color(0xFF39FF88);
-  static const neonCyan = Color(0xFF00E5FF);
-  static const night = Color(0xFF070A10);
-  static const panel = Color(0xFF0E141C);
-  static const panelHigh = Color(0xFF18212C);
+  static const neon = Color(0xFFFFE23B);
+  static const neonCyan = Color(0xFFFFB020);
+  static const night = Color(0xFF0B0C10);
+  static const panel = Color(0xFF15171D);
+  static const panelHigh = Color(0xFF1F232B);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+Color accent(BuildContext c) => isDark(c) ? AppColors.neon : AppColors.green;
 Color fieldColor(BuildContext c) => isDark(c) ? AppColors.panelHigh : AppColors.mist;
 
 final ValueNotifier<ThemeMode> themeModeNotifier = ValueNotifier<ThemeMode>(ThemeMode.dark);
@@ -212,8 +213,12 @@ class PitchHero extends StatelessWidget {
           foregroundDecoration: isDark(context)
               ? BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: AppColors.neon.withValues(alpha: 0.8), width: 1.6))
               : null,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.deep, AppColors.green, AppColors.lawn]),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark(context) ? const [Color(0xFF14161C), Color(0xFF1F222B), Color(0xFF2E2816)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
+            ),
           ),
           child: CustomPaint(
             painter: const PitchPainter(),
@@ -268,7 +273,7 @@ class AppCard extends StatelessWidget {
               onTap: onTap,
               child: Container(
                 padding: padding,
-                decoration: accent == null ? null : BoxDecoration(border: Border(left: BorderSide(color: accent!, width: 5))),
+                decoration: accent == null ? null : BoxDecoration(border: Border(left: BorderSide(color: (dark && accent == AppColors.green) ? AppColors.neon : accent!, width: 5))),
                 child: child,
               ),
             ),
@@ -298,8 +303,8 @@ class Crest extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [AppColors.green, AppColors.lawn])),
-        child: Text(_initials, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.36)),
+        decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? const [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
+        child: Text(_initials, style: TextStyle(color: isDark(context) ? Colors.black : Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.36)),
       );
 }
 
@@ -309,11 +314,14 @@ class TagChip extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final c = (color == AppColors.green && isDark(context)) ? AppColors.neon : color;
+    return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-        child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color, letterSpacing: .2)),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
+        child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: c, letterSpacing: .2)),
       );
+  }
 }
 
 class InfoPill extends StatelessWidget {
@@ -326,7 +334,7 @@ class InfoPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: fieldColor(context), borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 15, color: AppColors.green),
+          Icon(icon, size: 15, color: accent(context)),
           const SizedBox(width: 5),
           Flexible(child: Text(text, style: const TextStyle(fontSize: 13))),
         ]),

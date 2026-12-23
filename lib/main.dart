@@ -189,13 +189,13 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               width: 38,
               height: 38,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [AppColors.green, AppColors.lawn])),
-              child: const Icon(Icons.sports_soccer, color: Colors.white, size: 22),
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? const [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
+              child: Icon(Icons.sports_soccer, color: isDark(context) ? Colors.black : Colors.white, size: 22),
             ),
             const SizedBox(width: 10),
-            const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text('FUSSBALL-BÖRSE', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: .6, height: 1.05)),
-              Text('DEUTSCHLAND', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: AppColors.green)),
+              Text('DEUTSCHLAND', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: accent(context))),
             ]),
           ]),
         ),
@@ -264,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
         subtitle: 'Testspiele anbieten, Ersatzgegner finden und Spieler suchen – bundesweit.',
         child: Wrap(spacing: 10, runSpacing: 10, children: [
           FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.deep),
+            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: isDark(context) ? Colors.black : AppColors.deep),
             onPressed: _newOffer,
             icon: const Icon(Icons.add),
             label: const Text('Spiel anbieten'),
@@ -337,9 +337,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(o.notes, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(height: 1.35)),
         ],
         if (mine)
-          const Padding(
-            padding: EdgeInsets.only(top: 10),
-            child: Text('Dein Verein', style: TextStyle(color: AppColors.green, fontWeight: FontWeight.w700, fontSize: 12.5)),
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text('Dein Verein', style: TextStyle(color: accent(context), fontWeight: FontWeight.w700, fontSize: 12.5)),
           ),
       ]),
     );

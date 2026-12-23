@@ -449,7 +449,7 @@ class _TeamsManageScreenState extends State<TeamsManageScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.groups_outlined, color: AppColors.green),
+                    leading: Icon(Icons.groups_outlined, color: accent(context)),
                     title: Text('${t['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text('${t['age_group']}'),
                     trailing: PopupMenuButton<String>(

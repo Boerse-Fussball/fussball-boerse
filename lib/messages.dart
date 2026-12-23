@@ -214,7 +214,7 @@ class _MessagesTabState extends State<MessagesTab> {
             for (final c in items) {
               children.add(Card(
                 child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFE6F4EC), child: Icon(Icons.chat_bubble_outline, color: Color(0xFF087A45))),
+                  leading: CircleAvatar(backgroundColor: isDark(context) ? AppColors.panelHigh : const Color(0xFFE6F4EC), child: Icon(Icons.chat_bubble_outline, color: accent(context))),
                   title: Text(c.otherName, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(c.myName.isEmpty ? '' : 'als ${c.myName}'),
                   trailing: const Icon(Icons.chevron_right),
