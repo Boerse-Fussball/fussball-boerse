@@ -39,37 +39,18 @@ jobs:
           test -n "$KS_B64" && test -n "$KS_PW"
           echo "$KS_B64" | base64 -d > android/app/upload.p12
           python3 - <<'PY'
-          import os, re, sys
+          import os, sys
           p = next((x for x in ("android/app/build.gradle.kts", "android/app/build.gradle") if os.path.exists(x)), None)
           s = open(p).read()
           kts = p.endswith(".kts")
           if kts:
-              block = """    signingConfigs {
-        create("release") {
-            storeFile = file("upload.p12")
-            storeType = "pkcs12"
-            storePassword = System.getenv("KS_PW")
-            keyAlias = "fussball"
-            keyPassword = System.getenv("KS_PW")
-        }
-    }
-    buildTypes {"""
-              s2 = s.replace("    buildTypes {", block, 1)
-              s2 = s2.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+              lines = ["    signingConfigs {", '        create("release") {', '            storeFile = file("upload.p12")', '            storeType = "pkcs12"', '            storePassword = System.getenv("KS_PW")', '            keyAlias = "fussball"', '            keyPassword = System.getenv("KS_PW")', "        }", "    }", "    buildTypes {"]
+              old, new = 'signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")'
           else:
-              block = """    signingConfigs {
-        release {
-            storeFile file("upload.p12")
-            storeType "pkcs12"
-            storePassword System.getenv("KS_PW")
-            keyAlias "fussball"
-            keyPassword System.getenv("KS_PW")
-        }
-    }
-    buildTypes {"""
-              s2 = s.replace("    buildTypes {", block, 1)
-              s2 = s2.replace("signingConfigs.debug", "signingConfigs.release")
-          if s2 == s or "upload.p12" not in s2 or "getByName(\"release\")" not in s2 and "signingConfigs.release" not in s2:
+              lines = ["    signingConfigs {", "        release {", '            storeFile file("upload.p12")', '            storeType "pkcs12"', '            storePassword System.getenv("KS_PW")', '            keyAlias "fussball"', '            keyPassword System.getenv("KS_PW")', "        }", "    }", "    buildTypes {"]
+              old, new = "signingConfigs.debug", "signingConfigs.release"
+          s2 = s.replace("    buildTypes {", chr(10).join(lines), 1).replace(old, new)
+          if old in s2 or "upload.p12" not in s2 or new not in s2:
               sys.exit("Signatur konnte nicht eingetragen werden")
           open(p, "w").write(s2)
           PY
@@ -88,7 +69,7 @@ jobs:
       - name: Signatur pruefen
         run: |
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i 'CN=Fussball' 
+          $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i 'CN=Fussball'
 
       - name: Als Testversion bereitstellen
         uses: softprops/action-gh-release@v2
