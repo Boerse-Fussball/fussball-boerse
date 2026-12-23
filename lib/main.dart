@@ -30,6 +30,13 @@ class FussballBoerseApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: Color(0xFF17231D)),
         cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
       ),
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFE9EEEB),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+        ),
+      ),
       home: const HomeScreen(),
     );
   }

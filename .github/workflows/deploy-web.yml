@@ -1,0 +1,68 @@
+name: Webseite und Web-App bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Auf GitHub Pages veröffentlichen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Web-Ordner anlegen
+        run: flutter create --platforms=web --org de.fussballboerse .
+
+      - name: Seitentitel setzen
+        run: |
+          sed -i 's|<title>[^<]*</title>|<title>Fußball-Börse Deutschland</title>|' web/index.html
+          sed -i 's|A new Flutter project\.|Fußball-Börse Deutschland|' web/index.html
+
+      - name: Pakete laden
+        run: flutter pub get
+
+      - name: App-Symbol erzeugen
+        continue-on-error: true
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
+
+      - name: Web-App bauen
+        run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/app/"
+
+      - name: Externe Verweise prüfen
+        run: grep -rl "gstatic.com" build/web || echo "Keine gstatic-Verweise gefunden"
+
+      - name: Seite zusammenstellen
+        run: |
+          mkdir -p _site/app
+          cp -R site/* _site/
+          cp -R build/web/* _site/app/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: ${{ inputs.deploy }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
