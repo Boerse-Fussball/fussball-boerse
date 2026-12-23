@@ -34,12 +34,15 @@ class FussballBoerseApp extends StatelessWidget {
           themeMode: mode,
           builder: (context, child) => DecoratedBox(
             decoration: isDark(context)
-                ? const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0A1630), Color(0xFF14305C), Color(0xFF1D4580)]))
+                ? const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF04060B), Color(0xFF0A1226), Color(0xFF111F3D)]))
                 : const BoxDecoration(color: Color(0xFFDDE7E1)),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
-            ),
+            child: Stack(children: [
+              if (isDark(context)) const Positioned.fill(child: GlassGlow()),
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
+              ),
+            ]),
           ),
           home: const HomeScreen(),
         ),
@@ -201,13 +204,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ]),
           ]),
         ),
-        body: IndexedStack(index: _tab, children: [
+        body: _sceneSync(IndexedStack(index: _tab, children: [
           _homeView(),
           const TransferTab(),
           const ClubTab(),
           const MessagesTab(),
           const ProfileTab(),
-        ]),
+        ])),
         floatingActionButton: _tab == 0
             ? FloatingActionButton.extended(heroTag: null, onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
             : null,
@@ -223,6 +226,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       );
+
+  Widget _sceneSync(Widget child) {
+    final scene = const [0, 2, 1, 2, 1][_tab];
+    if (neonSceneNotifier.value != scene) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => neonSceneNotifier.value = scene);
+    }
+    return child;
+  }
 
   Widget _homeView() => RefreshIndicator(
         onRefresh: () async {

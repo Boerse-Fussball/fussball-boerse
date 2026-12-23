@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,9 +15,9 @@ class AppColors {
   static const muted = Color(0xFF7F8E86);
   static const neon = Color(0xFFFFE23B);
   static const neonCyan = Color(0xFFFFB020);
-  static const night = Color(0xFF0A1630);
-  static const panel = Color(0xFF13294F);
-  static const panelHigh = Color(0xFF1C376A);
+  static const night = Color(0xFF05070D);
+  static const panel = Color(0xFF0C1426);
+  static const panelHigh = Color(0xFF15213A);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
@@ -54,7 +57,7 @@ ThemeData buildDarkTheme() {
     colorScheme: scheme,
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarTheme(
-      backgroundColor: const Color(0xEB0A1630),
+      backgroundColor: const Color(0xCC05070D),
       foregroundColor: Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -68,7 +71,7 @@ ThemeData buildDarkTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: neonSide),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xEB0A1630),
+      backgroundColor: const Color(0xCC05070D),
       indicatorColor: AppColors.neon.withValues(alpha: 0.2),
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -217,7 +220,7 @@ class PitchHero extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: isDark(context) ? const [Color(0xFF12264A), Color(0xFF1B3A6E), Color(0xFF3A3A33)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
+              colors: isDark(context) ? const [Color(0xFF0A1020), Color(0xFF101A33), Color(0xFF2B2A1E)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
             ),
           ),
           child: CustomPaint(
@@ -252,7 +255,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
-    final bg = dark ? AppColors.panel.withValues(alpha: 0.82) : Colors.white;
+    final bg = dark ? AppColors.panel.withValues(alpha: 0.5) : Colors.white;
     return Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
@@ -267,7 +270,9 @@ class AppCard extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(17),
-          child: Material(
+          child: BackdropFilter(
+            filter: dark ? ImageFilter.blur(sigmaX: 12, sigmaY: 12) : ImageFilter.blur(sigmaX: 0.001, sigmaY: 0.001),
+            child: Material(
             color: bg,
             child: InkWell(
               onTap: onTap,
@@ -276,6 +281,7 @@ class AppCard extends StatelessWidget {
                 decoration: accent == null ? null : BoxDecoration(border: Border(left: BorderSide(color: (dark && accent == AppColors.green) ? AppColors.neon : accent!, width: 5))),
                 child: child,
               ),
+            ),
             ),
           ),
         ),
@@ -353,5 +359,127 @@ class SectionTitle extends StatelessWidget {
           Expanded(child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
           if (trailing != null) Text(trailing!, style: const TextStyle(color: AppColors.muted)),
         ]),
+      );
+}
+
+
+/// Hintergrund hinter dem dunklen Glas: weiche Lichtflecken und ein Neon-Fußballmotiv je Seite.
+class GlassGlow extends StatelessWidget {
+  const GlassGlow({super.key});
+
+  @override
+  Widget build(BuildContext context) => const IgnorePointer(
+        child: Stack(children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0.95, -0.85), radius: 0.9, colors: [Color(0x30FFE23B), Color(0x00FFE23B)])),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(-0.95, 0.85), radius: 1.0, colors: [Color(0x552A5BD7), Color(0x002A5BD7)])),
+            ),
+          ),
+          Positioned.fill(child: NeonBackdrop()),
+        ]),
+      );
+}
+
+final ValueNotifier<int> neonSceneNotifier = ValueNotifier<int>(0);
+
+class _Pose {
+  const _Pose({required this.head, required this.ball, required this.lines, required this.streaks});
+  final List<double> head, ball;
+  final List<List<double>> lines, streaks;
+}
+
+const List<_Pose> _poses = [
+  _Pose(head: [0.3105, 0.5762, 0.0625], ball: [0.8301, 0.2100, 0.0605], lines: [[0.3828, 0.5518, 0.4590, 0.5273, 0.5469, 0.4785], [0.5469, 0.4785, 0.6562, 0.3906, 0.7520, 0.2930], [0.5469, 0.4785, 0.6738, 0.5469, 0.6396, 0.6494], [0.3955, 0.5615, 0.3223, 0.6836, 0.2344, 0.7275], [0.4199, 0.5469, 0.4883, 0.6494, 0.5859, 0.6836]], streaks: [[0.7617, 0.2832, 0.7910, 0.2520], [0.2002, 0.8398, 0.7959, 0.8398]]),
+  _Pose(head: [0.4200, 0.1700, 0.0550], ball: [0.9000, 0.7000, 0.0450], lines: [[0.4200, 0.2450, 0.4600, 0.5200], [0.4600, 0.5200, 0.4500, 0.7200, 0.4000, 0.9200], [0.4600, 0.5200, 0.6200, 0.6000, 0.8000, 0.6800], [0.4300, 0.2700, 0.3200, 0.4000, 0.2400, 0.5000], [0.4300, 0.2700, 0.5400, 0.3600, 0.6200, 0.3000]], streaks: [[0.9300, 0.6200, 0.9800, 0.5500], [0.1500, 0.9300, 0.8500, 0.9300]]),
+  _Pose(head: [0.5000, 0.1600, 0.0550], ball: [0.7000, 0.9100, 0.0500], lines: [[0.5000, 0.2350, 0.4500, 0.5000], [0.4500, 0.5000, 0.3000, 0.6600, 0.1700, 0.7900], [0.4500, 0.5000, 0.5800, 0.6400, 0.5700, 0.8600], [0.4900, 0.2600, 0.6200, 0.3800, 0.7100, 0.3300], [0.4900, 0.2600, 0.3600, 0.3600, 0.3000, 0.4700]], streaks: [[0.1000, 0.9400, 0.9000, 0.9400], [0.1200, 0.4000, 0.2600, 0.4000], [0.0800, 0.5200, 0.2200, 0.5200]]),
+];
+
+/// Zeichnet ein Fußballmotiv als Neon-Linienbild (Fallrückzieher, Schuss, Dribbling).
+class NeonScenePainter extends CustomPainter {
+  const NeonScenePainter(this.scene);
+  final int scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pose = _poses[scene % _poses.length];
+    Offset p(double x, double y) => Offset(x * size.width, y * size.height);
+    Path polyline(List<double> l) {
+      final path = Path()..moveTo(l[0] * size.width, l[1] * size.height);
+      for (var i = 2; i + 1 < l.length; i += 2) {
+        path.lineTo(l[i] * size.width, l[i + 1] * size.height);
+      }
+      return path;
+    }
+
+    final w = size.width * 0.017;
+    void neon(Path path, Color glow, Color core, double width) {
+      final base = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawPath(path, base..strokeWidth = width * 4..color = glow.withValues(alpha: 0.35)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16));
+      canvas.drawPath(path, base..strokeWidth = width * 2..color = glow.withValues(alpha: 0.7)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+      canvas.drawPath(path, base..maskFilter = null..strokeWidth = width..color = glow);
+      canvas.drawPath(path, base..strokeWidth = width * 0.4..color = core);
+    }
+
+    final fig = Path();
+    for (final l in pose.lines) {
+      fig.addPath(polyline(l), Offset.zero);
+    }
+    fig.addOval(Rect.fromCircle(center: p(pose.head[0], pose.head[1]), radius: pose.head[2] * size.width));
+    neon(fig, AppColors.neon, const Color(0xFFFFF9D6), w);
+
+    final ball = Path()..addOval(Rect.fromCircle(center: p(pose.ball[0], pose.ball[1]), radius: pose.ball[2] * size.width));
+    final c = p(pose.ball[0], pose.ball[1]);
+    final r = pose.ball[2] * size.width;
+    final penta = Path();
+    for (var i = 0; i < 5; i++) {
+      final a = -1.5708 + i * 1.2566;
+      final pt = Offset(c.dx + r * 0.42 * math.cos(a), c.dy + r * 0.42 * math.sin(a));
+      i == 0 ? penta.moveTo(pt.dx, pt.dy) : penta.lineTo(pt.dx, pt.dy);
+    }
+    penta.close();
+    ball.addPath(penta, Offset.zero);
+    neon(ball, AppColors.neonCyan, const Color(0xFFFFF0C8), w * 0.7);
+
+    final streak = Path();
+    for (final l in pose.streaks) {
+      streak.addPath(polyline(l), Offset.zero);
+    }
+    neon(streak, AppColors.neonCyan, const Color(0xFFFFF0C8), w * 0.35);
+  }
+
+  @override
+  bool shouldRepaint(covariant NeonScenePainter oldDelegate) => oldDelegate.scene != scene;
+}
+
+class NeonBackdrop extends StatelessWidget {
+  const NeonBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: neonSceneNotifier,
+        builder: (context, scene, _) => AnimatedSwitcher(
+          duration: const Duration(milliseconds: 700),
+          child: LayoutBuilder(
+            key: ValueKey<int>(scene),
+            builder: (context, c) {
+              final side = math.min(c.maxWidth * 1.05, c.maxHeight * 0.62);
+              return Align(
+                alignment: const Alignment(0.15, 0.55),
+                child: Opacity(
+                  opacity: 0.34,
+                  child: RepaintBoundary(child: CustomPaint(size: Size(side, side), painter: NeonScenePainter(scene))),
+                ),
+              );
+            },
+          ),
+        ),
       );
 }

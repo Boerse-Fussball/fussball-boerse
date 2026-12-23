@@ -6,11 +6,11 @@
 <title>Datenschutz – Fußball-Börse Deutschland</title>
 <meta name="description" content="Die kostenlose Börse für Fußballvereine in ganz Deutschland: Gegner für Testspiele finden und Spiele anbieten.">
 <style>
-:root{color-scheme:dark;--bg:#0a1630;--card:rgba(19,41,79,.82);--text:#f2f1ec;--muted:#a7aaa2;--y:#ffe23b;--a:#ffb020;--line:#2b4a80}
+:root{color-scheme:dark;--bg:#04060b;--card:rgba(12,20,38,.6);--text:#f2f1ec;--muted:#a7aaa2;--y:#ffe23b;--a:#ffb020;--line:#1f2d4d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg) linear-gradient(180deg,#0a1630,#14305c 55%,#1d4580) fixed;min-height:100vh;color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg) radial-gradient(circle at 90% 0%,rgba(255,226,59,.10),transparent 45%),radial-gradient(circle at 0% 100%,rgba(42,91,215,.30),transparent 55%),linear-gradient(180deg,#04060b,#0a1226 55%,#111f3d) fixed;min-height:100vh;color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px}
-.hero{position:relative;overflow:hidden;color:#fff;padding:64px 0 72px;background:radial-gradient(circle at 85% 20%,rgba(255,226,59,.16),transparent 55%),linear-gradient(135deg,#12264a,#1b3a6e 60%,#2f3a4a);border-bottom:2px solid var(--y);box-shadow:0 8px 40px rgba(255,226,59,.25)}
+.hero{position:relative;overflow:hidden;color:#fff;padding:64px 0 72px;background:radial-gradient(circle at 85% 20%,rgba(255,226,59,.16),transparent 55%),linear-gradient(135deg,#0a1020,#101a33 60%,#2b2a1e);border-bottom:2px solid var(--y);box-shadow:0 8px 40px rgba(255,226,59,.25)}
 .hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 90px,transparent 90px 180px)}
 .hero:after{content:"";position:absolute;right:-90px;top:50%;width:380px;height:380px;margin-top:-190px;border:3px solid rgba(255,226,59,.35);border-radius:50%;box-shadow:0 0 30px rgba(255,226,59,.25),inset 0 0 30px rgba(255,226,59,.12)}
 .hero .wrap{position:relative;z-index:1}
@@ -28,15 +28,20 @@ h2{font-size:28px;margin:56px 0 18px;font-weight:800}
 .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:18px 20px;border:1px solid var(--line)}
 .step:before{counter-increment:s;content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 0 14px rgba(255,226,59,.5)}
 .step b{display:block}.step span{color:var(--muted);font-size:15.5px}
-.cta{margin-top:56px;background:linear-gradient(135deg,#12264a,#26385c);color:#fff;border-radius:26px;padding:34px 28px;border:1.5px solid var(--y);box-shadow:0 0 30px rgba(255,226,59,.25)}
+.cta{margin-top:56px;background:linear-gradient(135deg,#0a1020,#18233f);color:#fff;border-radius:26px;padding:34px 28px;border:1.5px solid var(--y);box-shadow:0 0 30px rgba(255,226,59,.25)}
 .cta h2{margin:0 0 8px}.cta p{margin:0 0 18px;opacity:.92}.cta a{color:#fff}
 a{color:var(--y)}
 footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
 footer a{margin-right:18px}
 .legal{padding:36px 0}.legal h1{font-size:30px}.legal h2{font-size:19px;margin:26px 0 6px}.legal p{margin:0 0 6px;white-space:pre-line}
+.card,.step{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.scene{position:fixed;right:-6vw;bottom:-2vh;width:min(86vw,640px);aspect-ratio:1;opacity:.3;pointer-events:none;z-index:0;filter:drop-shadow(0 0 10px #ffe23b) drop-shadow(0 0 28px rgba(255,226,59,.6))}
+.scene svg{width:100%;height:100%;stroke:#ffe23b;stroke-width:15}.scene .a{stroke:#ffb020;stroke-width:9}
+body>*:not(.scene){position:relative;z-index:1}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="500,235 450,500"/><polyline points="450,500 300,660 170,790"/><polyline points="450,500 580,640 570,860"/><polyline points="490,260 620,380 710,330"/><polyline points="490,260 360,360 300,470"/><circle cx="500" cy="160" r="55"/><circle class="a" cx="700" cy="910" r="50"/><polyline class="a" points="100,940 900,940"/><polyline class="a" points="120,400 260,400"/><polyline class="a" points="80,520 220,520"/></svg></div>
 <main class="wrap legal"><p><a href="./">← Startseite</a></p>
 <h1>Datenschutzerklärung</h1>
 <h2>Verantwortlicher</h2><p>Waldemar Adamowicz, Virchowstrasse 23, 02977 Hoyerswerda, E-Mail: foresti@web.de</p>
