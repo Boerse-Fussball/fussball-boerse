@@ -51,4 +51,6 @@ jobs:
           tag_name: windows-${{ github.run_number }}
           name: Windows Testversion ${{ github.run_number }}
           prerelease: true
-          files: Fussball-Boerse-Windows.zip
+          files: |
+            Fussball-Boerse-Windows.zip
+            installation/LIESMICH-Windows.txt

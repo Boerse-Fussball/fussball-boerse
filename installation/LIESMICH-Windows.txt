@@ -1,0 +1,14 @@
+FUSSBALL-BOERSE DEUTSCHLAND - INSTALLATION
+Fuer Windows
+
+Die App ist kostenlos und nicht von Microsoft zertifiziert. Deshalb zeigt Windows beim ersten Start eine Warnung. Das ist normal und kein Zeichen fuer einen Schaden.
+
+1. Lade die Datei Fussball-Boerse-Windows.zip herunter.
+2. Rechtsklick auf die Datei, dann "Alle extrahieren". Wichtig: Nicht direkt aus dem ZIP starten.
+3. Oeffne den entpackten Ordner und starte die .exe-Datei mit Doppelklick.
+4. Wenn "Der Computer wurde durch Windows geschuetzt" erscheint, klicke auf "Weitere Informationen" und danach auf "Trotzdem ausfuehren".
+
+Wenn dein Virenscanner die Datei sperrt: Lade sie nur von der offiziellen Seite https://github.com/Waldiboy74/fussball-boerse/releases und gib sie im Scanner frei.
+
+Hilfe und Kontakt: foresti@web.de
+Webversion ohne Installation: https://waldiboy74.github.io/fussball-boerse/app/

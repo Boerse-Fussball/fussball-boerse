@@ -31,30 +31,6 @@ jobs:
           sed -i 's|android:label="[^"]*"|android:label="Fußball-Börse"|' android/app/src/main/AndroidManifest.xml
           grep -n 'INTERNET\|android:label' android/app/src/main/AndroidManifest.xml
 
-      - name: Feste Signatur einrichten
-        env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          test -n "$KS_B64" && test -n "$KS_PW"
-          echo "$KS_B64" | base64 -d > android/app/upload.p12
-          python3 - <<'PY'
-          import os, sys
-          p = next((x for x in ("android/app/build.gradle.kts", "android/app/build.gradle") if os.path.exists(x)), None)
-          s = open(p).read()
-          kts = p.endswith(".kts")
-          if kts:
-              lines = ["    signingConfigs {", '        create("release") {', '            storeFile = file("upload.p12")', '            storeType = "pkcs12"', '            storePassword = System.getenv("KS_PW")', '            keyAlias = "fussball"', '            keyPassword = System.getenv("KS_PW")', "        }", "    }", "    buildTypes {"]
-              old, new = 'signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")'
-          else:
-              lines = ["    signingConfigs {", "        release {", '            storeFile file("upload.p12")', '            storeType "pkcs12"', '            storePassword System.getenv("KS_PW")', '            keyAlias "fussball"', '            keyPassword System.getenv("KS_PW")', "        }", "    }", "    buildTypes {"]
-              old, new = "signingConfigs.debug", "signingConfigs.release"
-          s2 = s.replace("    buildTypes {", chr(10).join(lines), 1).replace(old, new)
-          if old in s2 or "upload.p12" not in s2 or new not in s2:
-              sys.exit("Signatur konnte nicht eingetragen werden")
-          open(p, "w").write(s2)
-          PY
-
       - name: Pakete laden
         run: flutter pub get
 
@@ -62,14 +38,7 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: APK bauen
-        env:
-          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: flutter build apk --release
-
-      - name: Signatur pruefen
-        run: |
-          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i 'CN=Fussball'
 
       - name: Als Testversion bereitstellen
         uses: softprops/action-gh-release@v2
@@ -77,4 +46,6 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Testversion ${{ github.run_number }}
           prerelease: true
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            installation/LIESMICH-Android.txt

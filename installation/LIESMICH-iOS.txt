@@ -1,0 +1,17 @@
+FUSSBALL-BOERSE DEUTSCHLAND - INSTALLATION
+Fuer iPhone und iPad
+
+Die App ist kostenlos und nicht im App Store. Du installierst sie selbst mit einem Hilfsprogramm. Dafuer brauchst du einen Computer und eine kostenlose Apple-ID.
+
+1. Lade die Datei Fussball-Boerse-unsigned.ipa herunter.
+2. Installiere auf dem Computer das kostenlose Programm Sideloadly (sideloadly.io) oder AltStore (altstore.io).
+3. Verbinde das iPhone per Kabel und ziehe die IPA-Datei in das Programm. Melde dich mit deiner Apple-ID an.
+4. Auf dem iPhone: Einstellungen, Allgemein, VPN und Geraeteverwaltung. Vertraue dort deiner Apple-ID.
+5. Oeffne die App. Wenn iOS den Entwicklermodus verlangt: Einstellungen, Datenschutz und Sicherheit, Entwicklermodus einschalten.
+
+Wichtig: Mit einer kostenlosen Apple-ID laeuft die App 7 Tage. Danach installierst du sie auf dem gleichen Weg neu. AltStore kann das automatisch erneuern.
+
+Einfacher geht es ohne Installation: Oeffne die Webversion in Safari und waehle "Teilen", dann "Zum Home-Bildschirm".
+
+Hilfe und Kontakt: foresti@web.de
+Webversion ohne Installation: https://waldiboy74.github.io/fussball-boerse/app/

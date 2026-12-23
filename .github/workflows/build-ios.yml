@@ -46,4 +46,6 @@ jobs:
           tag_name: ios-${{ github.run_number }}
           name: iOS Testversion ${{ github.run_number }}
           prerelease: true
-          files: Fussball-Boerse-unsigned.ipa
+          files: |
+            Fussball-Boerse-unsigned.ipa
+            installation/LIESMICH-iOS.txt

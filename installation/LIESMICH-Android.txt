@@ -1,0 +1,16 @@
+FUSSBALL-BOERSE DEUTSCHLAND - INSTALLATION
+Fuer Android
+
+Die App ist kostenlos und kommt nicht aus dem Play Store. Deshalb zeigt Android beim Installieren Warnungen. Das ist normal und kein Zeichen fuer einen Schaden.
+
+1. Lade die Datei app-release.apk herunter.
+2. Tippe auf die Datei. Wenn Android fragt, erlaube deinem Browser oder deiner Dateien-App "Apps aus dieser Quelle installieren".
+3. Wenn "Play Protect" eine Warnung zeigt ("Unbekannte App" oder "App wurde nicht gescannt"), tippe auf "Mehr Details" und dann auf "Trotzdem installieren".
+4. Tippe auf "Installieren" und danach auf "Oeffnen".
+
+Wenn "App nicht installiert" erscheint: Loesche zuerst eine aeltere Version der App und installiere erneut. Das ist nur einmal noetig.
+
+Updates: Spaetere Versionen installierst du einfach ueber die vorhandene App. Deine Anmeldung bleibt erhalten.
+
+Hilfe und Kontakt: foresti@web.de
+Webversion ohne Installation: https://waldiboy74.github.io/fussball-boerse/app/
