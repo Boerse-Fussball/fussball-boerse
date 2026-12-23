@@ -60,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadMyClubs();
     _sub = db.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.signedIn) ensureProfile();
+      if (state.event == AuthChangeEvent.passwordRecovery) _askNewPassword();
       _loadMyClubs();
       if (mounted) setState(() {});
     });
@@ -69,6 +70,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _sub?.cancel();
     super.dispose();
+  }
+
+  Future<void> _askNewPassword() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    final ok = await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => const _NewPasswordDialog());
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dein neues Passwort ist gespeichert.')));
+    }
   }
 
   Future<List<Offer>> _loadOffers() async {
@@ -376,4 +386,68 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+
+class _NewPasswordDialog extends StatefulWidget {
+  const _NewPasswordDialog();
+  @override
+  State<_NewPasswordDialog> createState() => _NewPasswordDialogState();
+}
+
+class _NewPasswordDialogState extends State<_NewPasswordDialog> {
+  final _password = TextEditingController();
+  final _repeat = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_password.text.length < 8) {
+      setState(() => _error = 'Das Passwort braucht mindestens 8 Zeichen.');
+      return;
+    }
+    if (_password.text != _repeat.text) {
+      setState(() => _error = 'Die beiden Passwörter stimmen nicht überein.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await db.auth.updateUser(UserAttributes(password: _password.text));
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'Das hat nicht geklappt. Prüfe deine Internetverbindung.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Neues Passwort festlegen'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Neues Passwort (mind. 8 Zeichen)')),
+          TextField(controller: _repeat, obscureText: true, decoration: const InputDecoration(labelText: 'Passwort wiederholen')),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Color(0xFFC0392B)))),
+        ]),
+        actions: [FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Wird gespeichert ...' : 'Speichern'))],
+      );
 }

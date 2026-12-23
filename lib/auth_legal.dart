@@ -79,7 +79,7 @@ class _ProfileTabState extends State<ProfileTab> {
       return;
     }
     try {
-      await db.auth.resetPasswordForEmail(email);
+      await db.auth.resetPasswordForEmail(email, redirectTo: 'https://waldiboy74.github.io/fussball-boerse/app/');
       if (!mounted) return;
       setState(() => _message = 'Wenn die Adresse bekannt ist, haben wir dir eine Nachricht zum Zurücksetzen geschickt.');
     } catch (_) {
