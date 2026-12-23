@@ -421,7 +421,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                 const SizedBox(height: 14),
               ],
               if (widget.existing == null && _clubs.isEmpty)
-                const Padding(padding: EdgeInsets.only(bottom: 14), child: InfoBox(title: 'Du suchst einen Verein', body: 'Als Verein Spieler zu suchen geht, sobald dein Verein freigegeben ist.')),
+                const Padding(padding: EdgeInsets.only(bottom: 14), child: InfoBox(title: 'Du suchst einen Verein', body: 'Als Verein Spieler zu suchen geht, sobald du einen aktiven Verein angelegt hast.')),
               if (!_isPlayer && widget.existing == null && _clubs.length > 1) ...[
                 PickerField(label: 'Verein', value: _clubLabel, options: _clubs.map((c) => c['name']!).toList(), onSelected: (v) => setState(() => _clubLabel = v)),
                 const SizedBox(height: 12),

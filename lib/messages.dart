@@ -90,7 +90,7 @@ Future<void> startConversation(BuildContext context, {required String otherClubI
     }
     if (!context.mounted) return;
     if (names.isEmpty) {
-      _toast(context, 'Für Nachrichten brauchst du einen freigegebenen Verein.');
+      _toast(context, 'Für Nachrichten brauchst du einen aktiven Verein.');
       return;
     }
     final String myClub;

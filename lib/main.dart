@@ -261,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (offers.isEmpty) {
                 children.add(InfoBox(
                   title: all.isEmpty ? 'Noch keine Spielgesuche' : 'Nichts gefunden',
-                  body: all.isEmpty ? 'Sobald freigegebene Vereine Spiele einstellen, erscheinen sie hier.' : 'Ändere Suchbegriff oder Filter.',
+                  body: all.isEmpty ? 'Sobald Vereine Spiele einstellen, erscheinen sie hier.' : 'Ändere Suchbegriff oder Filter.',
                 ));
               } else {
                 children.addAll(offers.map(_offerCard));

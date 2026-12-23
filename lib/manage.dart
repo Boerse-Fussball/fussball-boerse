@@ -346,7 +346,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
                 if (_renamed)
                   const Padding(
                     padding: EdgeInsets.only(bottom: 12),
-                    child: InfoBox(title: 'Namensänderung', body: 'Wenn du den Namen eines freigegebenen Vereins änderst, wird der Verein erneut geprüft. Bis zur Freigabe sind seine Gesuche nicht sichtbar.'),
+                    child: InfoBox(title: 'Namensänderung', body: 'Du kannst den Namen deines Vereins jederzeit ändern. Wir kontrollieren Vereine im Nachhinein und können sie bei Verstößen sperren.'),
                   ),
                 TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Vereinsname *', border: OutlineInputBorder())),
                 const SizedBox(height: 12),

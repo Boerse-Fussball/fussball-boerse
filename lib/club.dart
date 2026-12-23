@@ -9,7 +9,7 @@ import 'manage.dart';
 String clubStatusLabel(String status) {
   switch (status) {
     case 'approved':
-      return 'Freigegeben';
+      return 'Aktiv';
     case 'pending':
       return 'Freigabe ausstehend';
     case 'rejected':
@@ -59,7 +59,7 @@ class _ClubTabState extends State<ClubTab> {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const ClubRegistrationScreen()));
     if (ok == true && mounted) {
       _refresh();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Antrag eingereicht. Er wartet jetzt auf die Freigabe.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verein angelegt. Du kannst jetzt Mannschaften anlegen und Spiele veröffentlichen.')));
     }
   }
 
@@ -102,7 +102,7 @@ class _ClubTabState extends State<ClubTab> {
           } else {
             final rows = snap.data ?? <Map<String, dynamic>>[];
             if (rows.isEmpty) {
-              children.add(const InfoBox(title: 'Noch kein Verein', body: 'Registriere deinen Verein. Nach der Prüfung und Freigabe kannst du Mannschaften anlegen und Spiele veröffentlichen.'));
+              children.add(const InfoBox(title: 'Noch kein Verein', body: 'Registriere deinen Verein. Er ist sofort aktiv, dann kannst du Mannschaften anlegen und Spiele veröffentlichen.'));
             }
             for (final row in rows) {
               children.add(_clubCard(row));
@@ -139,7 +139,9 @@ class _ClubTabState extends State<ClubTab> {
           const SizedBox(height: 8),
           Chip(label: Text(clubStatusLabel(status))),
           if (status == 'pending')
-            const Padding(padding: EdgeInsets.only(top: 8), child: Text('Dein Antrag wird geprüft. Nach der Freigabe kannst du Mannschaften anlegen.')),
+            const Padding(padding: EdgeInsets.only(top: 8), child: Text('Dein Verein wird kurz geprüft. Bis dahin kannst du noch keine Mannschaften anlegen.')),
+          if (status == 'suspended')
+            const Padding(padding: EdgeInsets.only(top: 8), child: Text('Dein Verein wurde gesperrt. Bei Fragen melde dich über das Impressum.')),
           if (canManage)
             Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
               TextButton.icon(onPressed: () => _editClub('${club['id']}'), icon: const Icon(Icons.edit_outlined), label: const Text('Bearbeiten')),
@@ -219,7 +221,7 @@ class _ClubRegistrationScreenState extends State<ClubRegistrationScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Verein registrieren')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
-          const InfoBox(title: 'So geht es weiter', body: 'Wir prüfen jeden Verein, bevor er Spiele veröffentlichen darf. Du wirst automatisch Inhaber des Vereins.'),
+          const InfoBox(title: 'So geht es weiter', body: 'Dein Verein ist sofort aktiv. Wir kontrollieren Vereine im Nachhinein und können sie bei Verstößen sperren. Du wirst automatisch Inhaber des Vereins.'),
           const SizedBox(height: 16),
           TextField(controller: _name, decoration: const InputDecoration(labelText: 'Vereinsname *', border: OutlineInputBorder())),
           const SizedBox(height: 12),
@@ -234,7 +236,7 @@ class _ClubRegistrationScreenState extends State<ClubRegistrationScreen> {
           TextField(controller: _website, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Webseite (optional)', border: OutlineInputBorder())),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'Wird gesendet ...' : 'Antrag einreichen')),
+          FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'Wird gespeichert ...' : 'Verein anlegen')),
         ]),
       );
 }
@@ -441,7 +443,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             if (_teams.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(16),
-                child: InfoBox(title: 'Noch nicht möglich', body: 'Du brauchst einen freigegebenen Verein mit mindestens einer Mannschaft. Registriere deinen Verein im Bereich Verein und lege nach der Freigabe eine Mannschaft an.'),
+                child: InfoBox(title: 'Noch nicht möglich', body: 'Du brauchst einen aktiven Verein mit mindestens einer Mannschaft. Registriere deinen Verein im Bereich Verein und lege dort eine Mannschaft an.'),
               );
             }
             return ListView(padding: const EdgeInsets.all(16), children: [

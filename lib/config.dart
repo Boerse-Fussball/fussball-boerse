@@ -41,7 +41,7 @@ String isoDate(DateTime d) =>
 String friendlyError(Object e) {
   if (e is PostgrestException) {
     if (e.code == '42501') {
-      return 'Dafür fehlt dir die Berechtigung. Ist dein Verein freigegeben? Du kannst höchstens drei offene Anträge haben.';
+      return 'Dafür fehlt dir die Berechtigung. Ist dein Verein aktiv und nicht gesperrt? Du kannst höchstens drei Vereine anlegen.';
     }
     if (e.code == '23505') return 'Das hast du bereits gemeldet oder angelegt.';
     return e.message;
