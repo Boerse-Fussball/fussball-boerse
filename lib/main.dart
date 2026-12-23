@@ -24,17 +24,18 @@ class FussballBoerseApp extends StatelessWidget {
   const FussballBoerseApp({super.key});
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
-        valueListenable: themeModeNotifier,
-        builder: (context, mode, _) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<AppPalette>(
+        valueListenable: paletteNotifier,
+        builder: (context, palette, _) => MaterialApp(
+          key: ValueKey<String>(palette.id),
           title: 'Fußball-Börse Deutschland',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(),
           darkTheme: buildDarkTheme(),
-          themeMode: mode,
+          themeMode: palette.dark ? ThemeMode.dark : ThemeMode.light,
           builder: (context, child) => DecoratedBox(
             decoration: isDark(context)
-                ? const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF04060B), Color(0xFF0A1226), Color(0xFF111F3D)]))
+                ? BoxDecoration(gradient: LinearGradient(begin: AppColors.bgBegin, end: AppColors.bgEnd, colors: AppColors.bg))
                 : const BoxDecoration(color: Color(0xFFDDE7E1)),
             child: Stack(children: [
               if (isDark(context)) const Positioned.fill(child: GlassGlow()),
@@ -194,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               width: 38,
               height: 38,
-              decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? const [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
               child: Icon(Icons.sports_soccer, color: isDark(context) ? Colors.black : Colors.white, size: 22),
             ),
             const SizedBox(width: 10),

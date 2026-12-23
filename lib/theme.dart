@@ -13,39 +13,231 @@ class AppColors {
   static const ink = Color(0xFF14231B);
   static const mist = Color(0xFFF1F6F2);
   static const muted = Color(0xFF7F8E86);
-  static const neon = Color(0xFFFFE23B);
-  static const neonCyan = Color(0xFFFFB020);
-  static const night = Color(0xFF05070D);
-  static const panel = Color(0xFF0C1426);
-  static const panelHigh = Color(0xFF15213A);
+  static Color neon = const Color(0xFFFFE23B);
+  static Color neonCyan = const Color(0xFFFFB020);
+  static Color night = const Color(0xFF05070D);
+  static Color panel = const Color(0xFF0C1426);
+  static Color panelHigh = const Color(0xFF15213A);
+  static Color onNeon = Colors.black;
+  static Color sceneA = const Color(0xFFFFE23B);
+  static Color sceneB = const Color(0xFFFFB020);
+  static Color glowA = const Color(0x30FFE23B);
+  static Color glowB = const Color(0x552A5BD7);
+  static List<Color> hero = const [Color(0xFF0A1020), Color(0xFF101A33), Color(0xFF2B2A1E)];
+  static List<Color> bg = const [Color(0xFF04060B), Color(0xFF0A1226), Color(0xFF111F3D)];
+  static Alignment bgBegin = Alignment.topCenter;
+  static Alignment bgEnd = Alignment.bottomCenter;
+  static double cardAlpha = 0.5;
+  static bool shine = false;
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
 Color accent(BuildContext c) => isDark(c) ? AppColors.neon : AppColors.green;
 Color fieldColor(BuildContext c) => isDark(c) ? AppColors.panelHigh : AppColors.mist;
 
-final ValueNotifier<ThemeMode> themeModeNotifier = ValueNotifier<ThemeMode>(ThemeMode.dark);
+class AppPalette {
+  const AppPalette({
+    required this.id,
+    required this.label,
+    required this.dark,
+    required this.neon,
+    required this.neon2,
+    required this.night,
+    required this.panel,
+    required this.panelHigh,
+    required this.onNeon,
+    required this.bg,
+    required this.glowA,
+    required this.glowB,
+    required this.hero,
+    required this.sceneA,
+    required this.sceneB,
+    this.bgBegin = Alignment.topCenter,
+    this.bgEnd = Alignment.bottomCenter,
+    this.cardAlpha = 0.5,
+    this.shine = false,
+  });
+  final String id, label;
+  final bool dark, shine;
+  final Color neon, neon2, night, panel, panelHigh, onNeon, glowA, glowB, sceneA, sceneB;
+  final List<Color> bg, hero;
+  final Alignment bgBegin, bgEnd;
+  final double cardAlpha;
+}
+
+const appPalettes = <AppPalette>[
+  AppPalette(
+    id: 'nacht',
+    label: 'Nacht-Gelb',
+    dark: true,
+    neon: Color(0xFFFFE23B),
+    neon2: Color(0xFFFFB020),
+    night: Color(0xFF05070D),
+    panel: Color(0xFF0C1426),
+    panelHigh: Color(0xFF15213A),
+    onNeon: Colors.black,
+    bg: [Color(0xFF04060B), Color(0xFF0A1226), Color(0xFF111F3D)],
+    glowA: Color(0x30FFE23B),
+    glowB: Color(0x552A5BD7),
+    hero: [Color(0xFF0A1020), Color(0xFF101A33), Color(0xFF2B2A1E)],
+    sceneA: Color(0xFFFFE23B),
+    sceneB: Color(0xFFFFB020),
+  ),
+  AppPalette(
+    id: 'gold',
+    label: 'Gold',
+    dark: true,
+    neon: Color(0xFFFFE9A0),
+    neon2: Color(0xFFFF9F1C),
+    night: Color(0xFF1B1305),
+    panel: Color(0xFF2B1E08),
+    panelHigh: Color(0xFF3E2C0C),
+    onNeon: Color(0xFF1B1305),
+    bg: [Color(0xFF3B2A06), Color(0xFF8F6A12), Color(0xFFD9A92E), Color(0xFFF4D77A), Color(0xFFC28F22), Color(0xFF6B4B0B)],
+    glowA: Color(0x66FFF6D0),
+    glowB: Color(0x55FF9F1C),
+    hero: [Color(0xFF2B1E08), Color(0xFF5A410C), Color(0xFF9A7316)],
+    sceneA: Color(0xFFFFFAE0),
+    sceneB: Color(0xFFFFB84D),
+    bgBegin: Alignment.topLeft,
+    bgEnd: Alignment.bottomRight,
+    cardAlpha: 0.66,
+    shine: true,
+  ),
+  AppPalette(
+    id: 'eis',
+    label: 'Eisblau',
+    dark: true,
+    neon: Color(0xFF00E5FF),
+    neon2: Color(0xFF4D8DFF),
+    night: Color(0xFF03060D),
+    panel: Color(0xFF081426),
+    panelHigh: Color(0xFF10243F),
+    onNeon: Colors.black,
+    bg: [Color(0xFF03060D), Color(0xFF071428), Color(0xFF0B2A4A)],
+    glowA: Color(0x3000E5FF),
+    glowB: Color(0x554D8DFF),
+    hero: [Color(0xFF06101F), Color(0xFF0B2A4A), Color(0xFF12507A)],
+    sceneA: Color(0xFF00E5FF),
+    sceneB: Color(0xFF4D8DFF),
+  ),
+  AppPalette(
+    id: 'rasen',
+    label: 'Rasen (hell)',
+    dark: false,
+    neon: Color(0xFF0B7A43),
+    neon2: Color(0xFF14A25F),
+    night: Color(0xFFF1F6F2),
+    panel: Color(0xFFFFFFFF),
+    panelHigh: Color(0xFFE6F4EC),
+    onNeon: Colors.white,
+    bg: [Color(0xFFF1F6F2), Color(0xFF14A25F)],
+    glowA: Color(0x00FFFFFF),
+    glowB: Color(0x00FFFFFF),
+    hero: [Color(0xFF064E2C), Color(0xFF0B7A43), Color(0xFF14A25F)],
+    sceneA: Color(0xFF0B7A43),
+    sceneB: Color(0xFF14A25F),
+  ),
+];
+
+final ValueNotifier<AppPalette> paletteNotifier = ValueNotifier<AppPalette>(appPalettes.first);
+
+void applyPalette(AppPalette p) {
+  AppColors.neon = p.neon;
+  AppColors.neonCyan = p.neon2;
+  AppColors.night = p.night;
+  AppColors.panel = p.panel;
+  AppColors.panelHigh = p.panelHigh;
+  AppColors.onNeon = p.onNeon;
+  AppColors.sceneA = p.sceneA;
+  AppColors.sceneB = p.sceneB;
+  AppColors.glowA = p.glowA;
+  AppColors.glowB = p.glowB;
+  AppColors.hero = p.hero;
+  AppColors.bg = p.bg;
+  AppColors.bgBegin = p.bgBegin;
+  AppColors.bgEnd = p.bgEnd;
+  AppColors.cardAlpha = p.cardAlpha;
+  AppColors.shine = p.shine;
+}
 
 Future<void> loadThemeMode() async {
   try {
     final p = await SharedPreferences.getInstance();
-    final v = p.getString('theme_mode');
-    themeModeNotifier.value = v == 'light' ? ThemeMode.light : (v == 'system' ? ThemeMode.system : ThemeMode.dark);
+    final id = p.getString('app_theme');
+    final found = appPalettes.where((x) => x.id == id);
+    if (found.isNotEmpty) paletteNotifier.value = found.first;
+  } catch (_) {}
+  applyPalette(paletteNotifier.value);
+}
+
+Future<void> setPalette(AppPalette p) async {
+  applyPalette(p);
+  paletteNotifier.value = p;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_theme', p.id);
   } catch (_) {}
 }
 
-Future<void> setThemeMode(ThemeMode m) async {
-  themeModeNotifier.value = m;
-  try {
-    final p = await SharedPreferences.getInstance();
-    await p.setString('theme_mode', m == ThemeMode.light ? 'light' : (m == ThemeMode.system ? 'system' : 'dark'));
-  } catch (_) {}
+class ThemePicker extends StatelessWidget {
+  const ThemePicker({super.key});
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Design', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            const Text('Wähle dein Farbdesign. Die App öffnet danach neu auf der Startseite.', style: TextStyle(fontSize: 13)),
+            const SizedBox(height: 12),
+            ValueListenableBuilder<AppPalette>(
+              valueListenable: paletteNotifier,
+              builder: (context, current, _) => Wrap(spacing: 10, runSpacing: 10, children: [
+                for (final p in appPalettes) _ThemeTile(p, selected: p.id == current.id),
+              ]),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile(this.p, {required this.selected});
+  final AppPalette p;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setPalette(p),
+        child: Container(
+          width: 146,
+          height: 84,
+          padding: const EdgeInsets.all(10),
+          alignment: Alignment.bottomLeft,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(begin: p.bgBegin, end: p.bgEnd, colors: p.bg),
+            border: Border.all(color: selected ? p.neon : Colors.white24, width: selected ? 2.5 : 1),
+            boxShadow: selected ? [BoxShadow(color: p.neon.withValues(alpha: 0.55), blurRadius: 14)] : null,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(selected ? Icons.check_circle : Icons.circle_outlined, size: 18, color: p.neon),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(p.label, style: TextStyle(color: p.dark ? Colors.white : const Color(0xFF14231B), fontWeight: FontWeight.w800, fontSize: 13, shadows: const [Shadow(color: Color(0x99000000), blurRadius: 4)])),
+            ),
+          ]),
+        ),
+      );
 }
 
 ThemeData buildDarkTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.neon, brightness: Brightness.dark).copyWith(
     primary: AppColors.neon,
-    onPrimary: Colors.black,
+    onPrimary: AppColors.onNeon,
     secondary: AppColors.neonCyan,
     surface: AppColors.panel,
     surfaceContainerHighest: AppColors.panelHigh,
@@ -57,7 +249,7 @@ ThemeData buildDarkTheme() {
     colorScheme: scheme,
     scaffoldBackgroundColor: Colors.transparent,
     appBarTheme: AppBarTheme(
-      backgroundColor: const Color(0xCC05070D),
+      backgroundColor: AppColors.night.withValues(alpha: 0.8),
       foregroundColor: Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -71,7 +263,7 @@ ThemeData buildDarkTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: neonSide),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xCC05070D),
+      backgroundColor: AppColors.night.withValues(alpha: 0.8),
       indicatorColor: AppColors.neon.withValues(alpha: 0.2),
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -79,7 +271,7 @@ ThemeData buildDarkTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.neon,
-        foregroundColor: Colors.black,
+        foregroundColor: AppColors.onNeon,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -95,7 +287,7 @@ ThemeData buildDarkTheme() {
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: AppColors.neon)),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: AppColors.neon,
-      foregroundColor: Colors.black,
+      foregroundColor: AppColors.onNeon,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -103,7 +295,7 @@ ThemeData buildDarkTheme() {
       fillColor: AppColors.panelHigh,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.neon.withValues(alpha: 0.3))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.neon, width: 1.6)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.neon, width: 1.6)),
     ),
     chipTheme: ChipThemeData(
       side: BorderSide(color: AppColors.neon.withValues(alpha: 0.4)),
@@ -121,8 +313,8 @@ ThemeData buildDarkTheme() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: const BorderRadius.vertical(top: Radius.circular(26)), side: neonSide),
     ),
-    listTileTheme: const ListTileThemeData(iconColor: AppColors.neon),
-    sliderTheme: const SliderThemeData(activeTrackColor: AppColors.neon, thumbColor: AppColors.neon),
+    listTileTheme: ListTileThemeData(iconColor: AppColors.neon),
+    sliderTheme: SliderThemeData(activeTrackColor: AppColors.neon, thumbColor: AppColors.neon),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.panelHigh,
@@ -220,7 +412,7 @@ class PitchHero extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: isDark(context) ? const [Color(0xFF0A1020), Color(0xFF101A33), Color(0xFF2B2A1E)] : const [AppColors.deep, AppColors.green, AppColors.lawn],
+              colors: isDark(context) ? AppColors.hero : const [AppColors.deep, AppColors.green, AppColors.lawn],
             ),
           ),
           child: CustomPaint(
@@ -255,7 +447,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
-    final bg = dark ? AppColors.panel.withValues(alpha: 0.5) : Colors.white;
+    final bg = dark ? AppColors.panel.withValues(alpha: AppColors.cardAlpha) : Colors.white;
     return Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
@@ -309,8 +501,8 @@ class Crest extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? const [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
-        child: Text(_initials, style: TextStyle(color: isDark(context) ? Colors.black : Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.36)),
+        decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
+        child: Text(_initials, style: TextStyle(color: isDark(context) ? AppColors.onNeon : Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.36)),
       );
 }
 
@@ -356,31 +548,44 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 22, 2, 12),
         child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, shadows: isDark(context) ? const [Shadow(color: Color(0xAA000000), blurRadius: 6)] : null))),
           if (trailing != null) Text(trailing!, style: const TextStyle(color: AppColors.muted)),
         ]),
       );
 }
 
 
-/// Hintergrund hinter dem dunklen Glas: weiche Lichtflecken und ein Neon-Fußballmotiv je Seite.
+/// Hintergrund hinter dem Glas: Lichtflecken, Glanz (Gold) und ein Neon-Fußballmotiv je Seite.
 class GlassGlow extends StatelessWidget {
   const GlassGlow({super.key});
 
   @override
-  Widget build(BuildContext context) => const IgnorePointer(
+  Widget build(BuildContext context) => IgnorePointer(
         child: Stack(children: [
           Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(0.95, -0.85), radius: 0.9, colors: [Color(0x30FFE23B), Color(0x00FFE23B)])),
+              decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(0.95, -0.85), radius: 0.9, colors: [AppColors.glowA, AppColors.glowA.withValues(alpha: 0)])),
             ),
           ),
           Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(gradient: RadialGradient(center: Alignment(-0.95, 0.85), radius: 1.0, colors: [Color(0x552A5BD7), Color(0x002A5BD7)])),
+              decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(-0.95, 0.85), radius: 1.0, colors: [AppColors.glowB, AppColors.glowB.withValues(alpha: 0)])),
             ),
           ),
-          Positioned.fill(child: NeonBackdrop()),
+          if (AppColors.shine)
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment(-1, -1),
+                    end: Alignment(1, 1),
+                    colors: [Color(0x00FFFFFF), Color(0x55FFFFFF), Color(0x00FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
+                    stops: [0.08, 0.22, 0.4, 0.68, 0.85],
+                  ),
+                ),
+              ),
+            ),
+          const Positioned.fill(child: NeonBackdrop()),
         ]),
       );
 }
@@ -433,7 +638,7 @@ class NeonScenePainter extends CustomPainter {
       fig.addPath(polyline(l), Offset.zero);
     }
     fig.addOval(Rect.fromCircle(center: p(pose.head[0], pose.head[1]), radius: pose.head[2] * size.width));
-    neon(fig, AppColors.neon, const Color(0xFFFFF9D6), w);
+    neon(fig, AppColors.sceneA, const Color(0xFFFFFFFF), w);
 
     final ball = Path()..addOval(Rect.fromCircle(center: p(pose.ball[0], pose.ball[1]), radius: pose.ball[2] * size.width));
     final c = p(pose.ball[0], pose.ball[1]);
@@ -446,13 +651,13 @@ class NeonScenePainter extends CustomPainter {
     }
     penta.close();
     ball.addPath(penta, Offset.zero);
-    neon(ball, AppColors.neonCyan, const Color(0xFFFFF0C8), w * 0.7);
+    neon(ball, AppColors.sceneB, const Color(0xFFFFFFFF), w * 0.7);
 
     final streak = Path();
     for (final l in pose.streaks) {
       streak.addPath(polyline(l), Offset.zero);
     }
-    neon(streak, AppColors.neonCyan, const Color(0xFFFFF0C8), w * 0.35);
+    neon(streak, AppColors.sceneB, const Color(0xFFFFFFFF), w * 0.35);
   }
 
   @override

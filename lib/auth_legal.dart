@@ -164,27 +164,7 @@ class _ProfileTabState extends State<ProfileTab> {
       const SizedBox(height: 12),
       if (user == null) ..._authForm() else ..._account(user),
       const SizedBox(height: 16),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Darstellung', style: TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            ValueListenableBuilder<ThemeMode>(
-              valueListenable: themeModeNotifier,
-              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dunkel')),
-                  ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Hell')),
-                  ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_outlined), label: Text('Auto')),
-                ],
-                selected: {mode},
-                onSelectionChanged: (s) => setThemeMode(s.first),
-              ),
-            ),
-          ]),
-        ),
-      ),
+      const ThemePicker(),
       const SizedBox(height: 8),
       Card(child: ListTile(leading: const Icon(Icons.info_outline), title: const Text('Impressum'), onTap: () => _openLegal('Impressum', impressumSections))),
       Card(child: ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Datenschutz'), onTap: () => _openLegal('Datenschutz', datenschutzSections))),
@@ -223,7 +203,7 @@ const impressumSections = <List<String>>[
 
 const datenschutzSections = <List<String>>[
   ['Hinweis', 'Stand: Dezember 2026.'],
-  ['Umkreissuche und Darstellung', 'Für die Umkreissuche kannst du deine Postleitzahl eingeben. Sie und die Darstellungs-Einstellung (hell oder dunkel) werden nur lokal auf deinem Gerät gespeichert und nicht an uns übertragen. Die Entfernung wird auf deinem Gerät aus den Postleitzahlen berechnet. Die Postleitzahl eines Vereins ist eine freiwillige Angabe des Vereins und sichtbar, sobald der Verein freigegeben ist.'],
+  ['Umkreissuche und Darstellung', 'Für die Umkreissuche kannst du deine Postleitzahl eingeben. Sie und dein gewähltes Farbdesign werden nur lokal auf deinem Gerät gespeichert und nicht an uns übertragen. Die Entfernung wird auf deinem Gerät aus den Postleitzahlen berechnet. Die Postleitzahl eines Vereins ist eine freiwillige Angabe des Vereins und sichtbar, sobald der Verein freigegeben ist.'],
   ['Verantwortlicher', 'Waldemar Adamowicz, Virchowstrasse 23, 02977 Hoyerswerda, E-Mail: foresti@web.de'],
   ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst. Im Transfermarkt zusätzlich Position, Altersgruppe, Spielklasse, Ort, eine Beschreibung und eine freiwillige Kontaktangabe, aber keinen Namen.'],
   ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],
