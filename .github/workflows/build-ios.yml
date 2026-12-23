@@ -1,0 +1,49 @@
+name: iOS-App bauen (ohne Signatur)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: iOS-Ordner anlegen
+        run: flutter create --platforms=ios --org de.fussballboerse .
+
+      - name: App-Name setzen
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Fußball-Börse" ios/Runner/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Fußball-Börse" ios/Runner/Info.plist
+
+      - name: Pakete laden
+        run: flutter pub get
+
+      - name: App-Symbol erzeugen
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons-ios.yaml
+
+      - name: iOS bauen
+        run: flutter build ios --release --no-codesign
+
+      - name: IPA packen
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Fussball-Boerse-unsigned.ipa Payload
+          ls -lh Fussball-Boerse-unsigned.ipa
+
+      - name: Als Testversion bereitstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-${{ github.run_number }}
+          name: iOS Testversion ${{ github.run_number }}
+          prerelease: true
+          files: Fussball-Boerse-unsigned.ipa
