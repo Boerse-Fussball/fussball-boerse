@@ -37,7 +37,7 @@ jobs:
 
       - name: App-Symbol erzeugen
         continue-on-error: true
-        run: dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
+        run: dart run flutter_launcher_icons -f tool/icons/web.yaml
 
       - name: Web-App bauen
         run: flutter build web --release --no-web-resources-cdn --base-href "/${{ github.event.repository.name }}/app/"
