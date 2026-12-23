@@ -1,3 +1,4 @@
+import 'sports.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -159,10 +160,11 @@ class _NearbyClubsScreenState extends State<NearbyClubsScreen> {
 
   Future<List<_NearClub>> _load() async {
     await Geo.load();
-    final rows = await db.from('clubs').select('name, city, postal_code, federal_state').eq('status', 'approved');
+    final rows = await db.from('clubs').select('name, city, postal_code, federal_state, sport').eq('status', 'approved');
     final out = <_NearClub>[];
     var missing = 0;
     for (final r in (rows as List)) {
+      if (!sportMatches('${r['sport'] ?? 'Fußball'}')) continue;
       final plz = '${r['postal_code'] ?? ''}'.trim();
       final km = Geo.myPlz == null ? null : Geo.distanceKm(Geo.myPlz, plz);
       if (Geo.myPlz != null && km == null) {

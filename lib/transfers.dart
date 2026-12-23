@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'messages.dart';
 import 'models.dart';
+import 'sports.dart';
 import 'theme.dart';
 
 String? _nullIfEmpty(String s) {
@@ -74,7 +75,7 @@ class _TransferTabState extends State<TransferTab> {
   bool _matches(Transfer t) {
     final kindOk = _kind == 'Alle' || (_kind == 'Spieler suchen Verein' && t.isPlayer) || (_kind == 'Vereine suchen Spieler' && !t.isPlayer);
     final posOk = _position == 'Alle' || t.position == _position;
-    return kindOk && posOk;
+    return kindOk && posOk && sportMatches(t.sport);
   }
 
   Future<void> _create() async {
@@ -139,13 +140,17 @@ class _TransferTabState extends State<TransferTab> {
               AppCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SportFilterChip(onChanged: () => setState(() => _position = 'Alle')),
+                  const SizedBox(height: 4),
                   Wrap(spacing: 8, runSpacing: 4, children: [
                     for (final k in ['Alle', 'Spieler suchen Verein', 'Vereine suchen Spieler']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
                   ]),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 8, runSpacing: 4, children: [
-                    for (final p in ['Alle', ...playingPositions]) ChoiceChip(label: Text(p), selected: _position == p, onSelected: (_) => setState(() => _position = p)),
-                  ]),
+                  if (sportNotifier.value != allSports) ...[
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 8, runSpacing: 4, children: [
+                      for (final p in ['Alle', ...positionsFor(sportNotifier.value)]) ChoiceChip(label: Text(p), selected: _position == p, onSelected: (_) => setState(() => _position = p)),
+                    ]),
+                  ],
                 ]),
               ),
             ];
@@ -197,6 +202,7 @@ class _TransferTabState extends State<TransferTab> {
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
+          InfoPill(sportIcon(t.sport), t.sport),
           InfoPill(Icons.location_on_outlined, '${t.city} · ${t.state}'),
           if (t.level != null && t.level!.isNotEmpty) InfoPill(Icons.emoji_events_outlined, t.level!),
         ]),
@@ -228,6 +234,7 @@ class _TransferTabState extends State<TransferTab> {
             ]),
             const SizedBox(height: 14),
             Wrap(spacing: 8, runSpacing: 8, children: [
+              TagChip(t.sport, color: AppColors.blue),
               TagChip(t.position, color: AppColors.green),
               TagChip(t.ageGroup, color: AppColors.blue),
               if (t.level != null && t.level!.isNotEmpty) TagChip(t.level!, color: const Color(0xFFC98A00)),
@@ -305,6 +312,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
   late bool _isPlayer = widget.existing?.isPlayer ?? true;
   String? _clubLabel;
   late String? _position = widget.existing?.position;
+  late String _sport = widget.existing?.sport ?? defaultSport();
   late String? _ageGroup = widget.existing?.ageGroup;
   late String? _state = widget.existing?.state;
   late final TextEditingController _level = TextEditingController(text: widget.existing?.level ?? '');
@@ -336,13 +344,21 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
   Future<List<Map<String, String>>> _loadClubs() async {
     final user = db.auth.currentUser;
     if (user == null) return <Map<String, String>>[];
-    final rows = await db.from('club_memberships').select('club_id, clubs(name, status)').eq('user_id', user.id);
+    final rows = await db.from('club_memberships').select('club_id, clubs(name, status, sport)').eq('user_id', user.id);
     final result = <Map<String, String>>[];
     for (final m in (rows as List)) {
       final c = m['clubs'];
-      if (c is Map && c['status'] == 'approved') result.add({'id': '${m['club_id']}', 'name': '${c['name']}'});
+      if (c is Map && c['status'] == 'approved') result.add({'id': '${m['club_id']}', 'name': '${c['name']}', 'sport': '${c['sport'] ?? 'Fußball'}'});
     }
     return result;
+  }
+
+  String get _effSport {
+    if (_isPlayer) return _sport;
+    if (widget.existing != null) return widget.existing!.sport;
+    if (_clubs.length == 1) return _clubs.first['sport'] ?? _sport;
+    final m = _clubs.where((c) => c['name'] == _clubLabel);
+    return m.isEmpty ? _sport : (m.first['sport'] ?? _sport);
   }
 
   Future<void> _submit() async {
@@ -380,6 +396,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
       'description': _nullIfEmpty(_desc.text),
       'contact_info': _nullIfEmpty(_contact.text),
       'consent_confirmed': true,
+      'sport': _effSport,
     };
     try {
       if (widget.existing == null) {
@@ -412,6 +429,8 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
             final canChoose = widget.existing == null && _clubs.isNotEmpty;
+            final posOptions = positionsFor(_effSport);
+            if (_position != null && !posOptions.contains(_position)) _position = null;
             return ListView(padding: const EdgeInsets.all(16), children: [
               if (canChoose) ...[
                 Wrap(spacing: 8, children: [
@@ -426,7 +445,12 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                 PickerField(label: 'Verein', value: _clubLabel, options: _clubs.map((c) => c['name']!).toList(), onSelected: (v) => setState(() => _clubLabel = v)),
                 const SizedBox(height: 12),
               ],
-              PickerField(label: 'Position *', value: _position, options: playingPositions, onSelected: (v) => setState(() => _position = v)),
+              if (_isPlayer) ...[
+                PickerField(label: 'Sportart *', value: _sport, options: sportList, onSelected: (v) => setState(() => _sport = v)),
+                const SizedBox(height: 12),
+              ] else
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: InfoPill(sportIcon(_effSport), 'Sportart: $_effSport (vom Verein)')),
+              PickerField(label: 'Position *', value: _position, options: posOptions, onSelected: (v) => setState(() => _position = v)),
               const SizedBox(height: 12),
               PickerField(label: 'Altersgruppe *', value: _ageGroup, options: ageGroups, onSelected: (v) => setState(() => _ageGroup = v)),
               const SizedBox(height: 12),

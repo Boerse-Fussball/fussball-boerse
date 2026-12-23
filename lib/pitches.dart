@@ -4,12 +4,13 @@ import 'config.dart';
 import 'geo.dart';
 import 'messages.dart';
 import 'models.dart';
+import 'sports.dart';
 import 'theme.dart';
 
-const pitchSurfaces = ['Kunstrasen', 'Naturrasen', 'Hartplatz', 'Halle', 'Sonstiges'];
+const pitchSurfaces = ['Kunstrasen', 'Naturrasen', 'Hartplatz', 'Halle', 'Hallenboden', 'Sandplatz', 'Eisfläche', 'Sonstiges'];
 const pitchSizes = ['Großfeld', 'Halbfeld', 'Kleinfeld'];
 const pitchColumns =
-    'id, club_id, created_by, title, surface, pitch_size, price_per_hour, federal_state, city, postal_code, available_times, floodlight, changing_rooms, open_from, open_to, description, contact_info, status, expires_at, clubs(name, postal_code)';
+    'id, club_id, created_by, title, surface, pitch_size, price_per_hour, federal_state, city, postal_code, available_times, floodlight, changing_rooms, open_from, open_to, description, contact_info, status, expires_at, clubs(name, postal_code, sport)';
 
 String euro(num v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
 
@@ -19,6 +20,7 @@ String? _nullIfEmpty(String s) {
 }
 
 class Pitch {
+  final String sport;
   Pitch.fromMap(Map<String, dynamic> m)
       : id = '${m['id']}',
         clubId = '${m['club_id']}',
@@ -38,6 +40,7 @@ class Pitch {
         description = m['description'] as String?,
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : 'Verein',
+        sport = sportOfClub(m['clubs']),
         expiresAt = DateTime.tryParse('${m['expires_at']}')?.toLocal();
 
   static String _plzOf(Map<String, dynamic> m) {
@@ -129,7 +132,7 @@ class _PitchMarketScreenState extends State<PitchMarketScreen> {
       final d = Geo.distanceKm(Geo.myPlz, p.plz);
       radiusOk = d != null && d <= Geo.radiusKm!;
     }
-    return surfaceOk && stateOk && radiusOk;
+    return surfaceOk && stateOk && radiusOk && sportMatches(p.sport);
   }
 
   List<Pitch> _sorted(List<Pitch> items) {
@@ -220,6 +223,8 @@ class _PitchMarketScreenState extends State<PitchMarketScreen> {
               AppCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SportFilterChip(onChanged: () => setState(() {})),
+                  const SizedBox(height: 4),
                   Wrap(spacing: 8, runSpacing: 4, children: [
                     for (final k in ['Alle', ...pitchSurfaces]) ChoiceChip(label: Text(k), selected: _surface == k, onSelected: (_) => setState(() => _surface = k)),
                   ]),
@@ -275,6 +280,7 @@ class _PitchMarketScreenState extends State<PitchMarketScreen> {
   Widget _pills(Pitch p) {
     final d = Geo.distanceKm(Geo.myPlz, p.plz);
     return Wrap(spacing: 8, runSpacing: 8, children: [
+      InfoPill(sportIcon(p.sport), p.sport),
       InfoPill(Icons.location_on_outlined, '${p.city} · ${p.state}'),
       InfoPill(Icons.grass, p.surface),
       if (p.size != null) InfoPill(Icons.square_foot, p.size!),

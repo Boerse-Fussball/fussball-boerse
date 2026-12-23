@@ -11,6 +11,7 @@ import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
+import 'sports.dart';
 import 'pitches.dart';
 import 'theme.dart';
 import 'transfers.dart';
@@ -18,6 +19,7 @@ import 'transfers.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadThemeMode();
+  await loadSport();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   runApp(const FussballBoerseApp());
 }
@@ -144,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final d = Geo.distanceKm(Geo.myPlz, o.plz);
       radiusOk = d != null && d <= Geo.radiusKm!;
     }
-    return text.contains(_query.toLowerCase()) && stateOk && kindOk && radiusOk;
+    return text.contains(_query.toLowerCase()) && stateOk && kindOk && radiusOk && sportMatches(o.sport);
   }
 
   Future<void> _pickState() async {
@@ -320,6 +322,8 @@ class _HomeScreenState extends State<HomeScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 10),
+          SportFilterChip(onChanged: () => setState(() {})),
+          const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final k in ['Alle', 'Gegner gesucht', 'Spiel angeboten']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
           ]),
@@ -356,6 +360,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
+          InfoPill(sportIcon(o.sport), o.sport),
           InfoPill(Icons.calendar_month_outlined, o.date),
           InfoPill(Icons.location_on_outlined, '${o.city} · ${o.state}'),
           if (_distLabel(o) != null) InfoPill(Icons.near_me_outlined, _distLabel(o)!),

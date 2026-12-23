@@ -1,10 +1,11 @@
 import 'config.dart';
+import 'sports.dart';
 
 const playingPositions = ['Torwart', 'Abwehr', 'Mittelfeld', 'Angriff', 'Egal'];
 const ageGroups = ['Bambini', 'F-Jugend', 'E-Jugend', 'D-Jugend', 'C-Jugend', 'B-Jugend', 'A-Jugend', 'Herren', 'Frauen', 'Alte Herren'];
 
-const offerColumns = 'id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name, postal_code), teams(name, age_group)';
-const transferColumns = 'id, kind, club_id, created_by, playing_position, age_group, level, federal_state, city, description, contact_info, status, expires_at, clubs(name)';
+const offerColumns = 'id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name, postal_code, sport), teams(name, age_group)';
+const transferColumns = 'id, kind, club_id, created_by, playing_position, age_group, level, federal_state, city, description, contact_info, status, expires_at, sport, clubs(name)';
 
 class Offer {
   Offer({
@@ -19,6 +20,7 @@ class Offer {
     required this.rawKind,
     required this.notes,
     this.plz = '',
+    this.sport = 'Fußball',
   });
 
   factory Offer.fromMap(Map<String, dynamic> m) {
@@ -37,10 +39,12 @@ class Offer {
       rawKind: m['kind'] as String? ?? '',
       notes: m['notes'] as String? ?? '',
       plz: club is Map ? '${club['postal_code'] ?? ''}'.trim() : '',
+      sport: sportOfClub(club),
     );
   }
 
   final String id, clubId, club, team, city, state, date, isoDate, rawKind, notes, plz;
+  final String sport;
 
   bool get seeksOpponent => rawKind == 'opponent_needed';
   String get kindLabel => rawKind == 'opponent_needed' ? 'Gegner gesucht' : (rawKind == 'match_offered' ? 'Spiel angeboten' : 'Anfrage');
@@ -60,9 +64,11 @@ class Transfer {
         description = m['description'] as String?,
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : null,
-        expiresAt = DateTime.tryParse('${m['expires_at']}')?.toLocal();
+        expiresAt = DateTime.tryParse('${m['expires_at']}')?.toLocal(),
+        sport = '${m['sport'] ?? 'Fußball'}';
 
   final String id, kind, createdBy, position, ageGroup, state, city;
+  final String sport;
   final String? clubId, level, description, contact, clubName;
   final DateTime? expiresAt;
 

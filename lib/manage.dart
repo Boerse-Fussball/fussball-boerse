@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'config.dart';
+import 'sports.dart';
 import 'models.dart';
 import 'theme.dart';
 import 'transfers.dart';
@@ -263,6 +264,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
   final _postal = TextEditingController();
   final _website = TextEditingController();
   String? _state;
+  String _sport = 'Fußball';
   String _originalName = '';
   bool _loading = true;
   bool _busy = false;
@@ -286,7 +288,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
 
   Future<void> _load() async {
     try {
-      final row = await db.from('clubs').select('id, name, association, federal_state, city, postal_code, website').eq('id', widget.clubId).single();
+      final row = await db.from('clubs').select('id, name, association, federal_state, city, postal_code, website, sport').eq('id', widget.clubId).single();
       _name.text = '${row['name']}';
       _association.text = row['association'] == null ? '' : '${row['association']}';
       _city.text = '${row['city']}';
@@ -294,6 +296,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
       _website.text = row['website'] == null ? '' : '${row['website']}';
       _originalName = '${row['name']}';
       _state = '${row['federal_state']}';
+      _sport = '${row['sport'] ?? 'Fußball'}';
       if (mounted) setState(() => _loading = false);
     } catch (e) {
       if (mounted) {
@@ -325,6 +328,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
         'new_city': _city.text.trim(),
         'new_postal_code': _postal.text.trim(),
         'new_website': _website.text.trim(),
+        'new_sport': _sport,
       });
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -348,6 +352,8 @@ class _EditClubScreenState extends State<EditClubScreen> {
                     padding: EdgeInsets.only(bottom: 12),
                     child: InfoBox(title: 'Namensänderung', body: 'Du kannst den Namen deines Vereins jederzeit ändern. Wir kontrollieren Vereine im Nachhinein und können sie bei Verstößen sperren.'),
                   ),
+                PickerField(label: 'Sportart *', value: _sport, options: sportList, onSelected: (v) => setState(() => _sport = v)),
+                const SizedBox(height: 12),
                 TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Vereinsname *', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
                 TextField(controller: _association, decoration: const InputDecoration(labelText: 'Landesverband (optional)', border: OutlineInputBorder())),

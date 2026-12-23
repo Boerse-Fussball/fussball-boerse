@@ -4,6 +4,7 @@ import 'config.dart';
 import 'geo.dart';
 import 'messages.dart';
 import 'models.dart';
+import 'sports.dart';
 import 'theme.dart';
 
 const eventKinds = ['Hallenturnier', 'Gaudi-Turnier', 'Hallen-Testspiel'];
@@ -11,7 +12,7 @@ const eventAgeGroups = ['Alle Altersklassen', 'Bambini', 'F-Jugend', 'E-Jugend',
 const _wd = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const _months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const eventColumns =
-    'id, club_id, created_by, title, kind, age_group, event_date, start_time, end_time, venue, federal_state, city, postal_code, team_slots, entry_fee, description, contact_info, status, clubs!hall_events_club_id_fkey(name, postal_code), hall_event_teams(club_id, clubs(name))';
+    'id, club_id, created_by, title, kind, age_group, event_date, start_time, end_time, venue, federal_state, city, postal_code, team_slots, entry_fee, description, contact_info, status, clubs!hall_events_club_id_fkey(name, postal_code, sport), hall_event_teams(club_id, clubs(name))';
 
 Color kindColor(String k) => k == 'Gaudi-Turnier' ? const Color(0xFFFF4FA3) : (k == 'Hallen-Testspiel' ? const Color(0xFF22C7C7) : const Color(0xFF3D8BFF));
 IconData kindIcon(String k) => k == 'Gaudi-Turnier' ? Icons.celebration_outlined : (k == 'Hallen-Testspiel' ? Icons.handshake_outlined : Icons.emoji_events_outlined);
@@ -54,7 +55,8 @@ class HallEvent {
         description = m['description'] as String?,
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : 'Verein',
-        teams = _teamsOf(m['hall_event_teams']);
+        teams = _teamsOf(m['hall_event_teams']),
+        sport = sportOfClub(m['clubs']);
 
   static DateTime _parseDate(String s) {
     final p = s.split('-');
@@ -76,7 +78,7 @@ class HallEvent {
     ];
   }
 
-  final String id, clubId, title, kind, start, state, city, plz, clubName;
+  final String id, clubId, title, kind, start, state, city, plz, clubName, sport;
   final String? age, end, venue, ownPlz, description, contact;
   final DateTime date;
   final int slots;
@@ -183,7 +185,7 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
       final d = Geo.distanceKm(Geo.myPlz, e.plz);
       radiusOk = d != null && d <= Geo.radiusKm!;
     }
-    return kindOk && stateOk && radiusOk;
+    return kindOk && stateOk && radiusOk && sportMatches(e.sport);
   }
 
   Future<void> _pickState() async {
@@ -297,6 +299,8 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
             onSelectionChanged: (s) => setState(() => _calendar = s.first),
           ),
           const SizedBox(height: 10),
+          SportFilterChip(onChanged: () => setState(() {})),
+          const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, children: [
             ChoiceChip(label: const Text('Alle'), selected: _kind == 'Alle', onSelected: (_) => setState(() => _kind = 'Alle')),
             for (final k in eventKinds)
@@ -431,6 +435,7 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
   Widget _pills(HallEvent e) {
     final d = Geo.distanceKm(Geo.myPlz, e.plz);
     return Wrap(spacing: 8, runSpacing: 8, children: [
+      InfoPill(sportIcon(e.sport), e.sport),
       InfoPill(Icons.event, '${dateText(e.date)} · ${e.timeText}'),
       InfoPill(Icons.location_on_outlined, '${e.city} · ${e.state}'),
       if (e.age != null && e.age!.isNotEmpty) InfoPill(Icons.groups_outlined, e.age!),

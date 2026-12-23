@@ -7,6 +7,7 @@ import 'config.dart';
 import 'manage.dart';
 import 'events.dart';
 import 'pitches.dart';
+import 'sports.dart';
 
 String clubStatusLabel(String status) {
   switch (status) {
@@ -180,6 +181,7 @@ class _ClubRegistrationScreenState extends State<ClubRegistrationScreen> {
   final _postal = TextEditingController();
   final _website = TextEditingController();
   String? _state;
+  String _sport = defaultSport();
   bool _busy = false;
   String? _error;
 
@@ -219,6 +221,7 @@ class _ClubRegistrationScreenState extends State<ClubRegistrationScreen> {
         'postal_code': postal,
         'website': website,
         'submitted_by': user.id,
+        'sport': _sport,
       });
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -237,6 +240,8 @@ class _ClubRegistrationScreenState extends State<ClubRegistrationScreen> {
         body: ListView(padding: const EdgeInsets.all(16), children: [
           const InfoBox(title: 'So geht es weiter', body: 'Dein Verein ist sofort aktiv. Wir kontrollieren Vereine im Nachhinein und können sie bei Verstößen sperren. Du wirst automatisch Inhaber des Vereins.'),
           const SizedBox(height: 16),
+          PickerField(label: 'Sportart *', value: _sport, options: sportList, onSelected: (v) => setState(() => _sport = v)),
+          const SizedBox(height: 12),
           TextField(controller: _name, decoration: const InputDecoration(labelText: 'Vereinsname *', border: OutlineInputBorder())),
           const SizedBox(height: 12),
           TextField(controller: _association, decoration: const InputDecoration(labelText: 'Landesverband (optional)', border: OutlineInputBorder())),
