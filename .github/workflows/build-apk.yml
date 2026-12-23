@@ -31,6 +31,49 @@ jobs:
           sed -i 's|android:label="[^"]*"|android:label="Fußball-Börse"|' android/app/src/main/AndroidManifest.xml
           grep -n 'INTERNET\|android:label' android/app/src/main/AndroidManifest.xml
 
+      - name: Feste Signatur einrichten
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KS_B64" && test -n "$KS_PW"
+          echo "$KS_B64" | base64 -d > android/app/upload.p12
+          python3 - <<'PY'
+          import os, re, sys
+          p = next((x for x in ("android/app/build.gradle.kts", "android/app/build.gradle") if os.path.exists(x)), None)
+          s = open(p).read()
+          kts = p.endswith(".kts")
+          if kts:
+              block = """    signingConfigs {
+        create("release") {
+            storeFile = file("upload.p12")
+            storeType = "pkcs12"
+            storePassword = System.getenv("KS_PW")
+            keyAlias = "fussball"
+            keyPassword = System.getenv("KS_PW")
+        }
+    }
+    buildTypes {"""
+              s2 = s.replace("    buildTypes {", block, 1)
+              s2 = s2.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+          else:
+              block = """    signingConfigs {
+        release {
+            storeFile file("upload.p12")
+            storeType "pkcs12"
+            storePassword System.getenv("KS_PW")
+            keyAlias "fussball"
+            keyPassword System.getenv("KS_PW")
+        }
+    }
+    buildTypes {"""
+              s2 = s.replace("    buildTypes {", block, 1)
+              s2 = s2.replace("signingConfigs.debug", "signingConfigs.release")
+          if s2 == s or "upload.p12" not in s2 or "getByName(\"release\")" not in s2 and "signingConfigs.release" not in s2:
+              sys.exit("Signatur konnte nicht eingetragen werden")
+          open(p, "w").write(s2)
+          PY
+
       - name: Pakete laden
         run: flutter pub get
 
@@ -38,7 +81,14 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: APK bauen
+        env:
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: flutter build apk --release
+
+      - name: Signatur pruefen
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i 'CN=Fussball' 
 
       - name: Als Testversion bereitstellen
         uses: softprops/action-gh-release@v2
