@@ -75,7 +75,9 @@ class Transfer {
   final DateTime? expiresAt;
 
   bool get isPlayer => kind == 'player_seeks_club';
-  String get title => isPlayer ? 'Spieler sucht Verein' : '${clubName ?? 'Ein Verein'} sucht Spieler';
+  bool get isCoach => kind == 'coach_seeks_club';
+  bool get isClub => kind == 'club_seeks_player';
+  String get title => isPlayer ? 'Spieler sucht Verein' : (isCoach ? 'Trainer sucht Verein' : '${clubName ?? 'Ein Verein'} sucht Spieler');
 
   int? get daysLeft {
     final e = expiresAt;

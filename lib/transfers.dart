@@ -16,6 +16,8 @@ String? _nullIfEmpty(String s) {
   return t.isEmpty ? null : t;
 }
 
+const coachRoles = <String>['Cheftrainer', 'Co-Trainer', 'Torwarttrainer', 'Athletiktrainer', 'Jugendtrainer', 'Betreuer'];
+
 Future<bool> confirmDeleteTransfer(BuildContext context, Transfer t) async {
   final ok = await showDialog<bool>(
     context: context,
@@ -79,8 +81,10 @@ class _TransferTabState extends State<TransferTab> {
 
   void _reload() => setState(() => _future = _load());
 
+  List<String> _posOptions() => _kind == 'Trainer suchen Verein' ? coachRoles : positionsFor(sportNotifier.value);
+
   bool _matches(Transfer t) {
-    final kindOk = _kind == 'Alle' || (_kind == 'Spieler suchen Verein' && t.isPlayer) || (_kind == 'Vereine suchen Spieler' && !t.isPlayer);
+    final kindOk = _kind == 'Alle' || (_kind == 'Spieler suchen Verein' && t.isPlayer) || (_kind == 'Trainer suchen Verein' && t.isCoach) || (_kind == 'Vereine suchen Spieler' && t.isClub);
     final posOk = _position == 'Alle' || t.position == _position;
     return kindOk && posOk && sportMatches(t.sport);
   }
@@ -111,7 +115,7 @@ class _TransferTabState extends State<TransferTab> {
 
   Widget _hero() => const PitchHero(
         badge: 'TRANSFERMARKT',
-        title: 'Spieler suchen Verein.\nVereine suchen Spieler.',
+        title: 'Spieler suchen Verein.\nTrainer suchen Verein.\nVereine suchen Spieler.',
         subtitle: 'Ohne Namen und ohne Telefonnummer. Du entscheidest selbst, wie du erreichbar bist.',
       );
 
@@ -141,7 +145,7 @@ class _TransferTabState extends State<TransferTab> {
         child: FutureBuilder<List<Transfer>>(
           future: _future,
           builder: (context, snap) {
-            if (_position != 'Alle' && !positionsFor(sportNotifier.value).contains(_position)) _position = 'Alle';
+            if (_position != 'Alle' && !_posOptions().contains(_position)) _position = 'Alle';
             final children = <Widget>[
               _hero(),
               const SizedBox(height: 16),
@@ -163,12 +167,15 @@ class _TransferTabState extends State<TransferTab> {
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 8, runSpacing: 4, children: [
-                    for (final k in ['Alle', 'Spieler suchen Verein', 'Vereine suchen Spieler']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
+                    for (final k in ['Alle', 'Spieler suchen Verein', 'Trainer suchen Verein', 'Vereine suchen Spieler']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() {
+                          _kind = k;
+                          _position = 'Alle';
+                        })),
                   ]),
                   if (true) ...[
                     const SizedBox(height: 6),
                     Wrap(spacing: 8, runSpacing: 4, children: [
-                      for (final p in ['Alle', ...positionsFor(sportNotifier.value)]) ChoiceChip(label: Text(p), selected: _position == p, onSelected: (_) => setState(() => _position = p)),
+                      for (final p in ['Alle', ..._posOptions()]) ChoiceChip(label: Text(p), selected: _position == p, onSelected: (_) => setState(() => _position = p)),
                     ]),
                   ],
                 ]),
@@ -193,19 +200,19 @@ class _TransferTabState extends State<TransferTab> {
         ),
       );
 
-  Widget _avatar(Transfer t, {double size = 46}) => t.isPlayer
-      ? Container(
+  Widget _avatar(Transfer t, {double size = 46}) => t.isClub
+      ? Crest(t.clubName ?? 'Verein', size: size)
+      : Container(
           width: size,
           height: size,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFF1CC)),
-          child: Icon(Icons.person_search, color: const Color(0xFFC98A00), size: size * 0.5),
-        )
-      : Crest(t.clubName ?? 'Verein', size: size);
+          decoration: BoxDecoration(shape: BoxShape.circle, color: t.isCoach ? const Color(0xFFDCE8FA) : const Color(0xFFFFF1CC)),
+          child: Icon(t.isCoach ? Icons.sports : Icons.person_search, color: t.isCoach ? AppColors.blue : const Color(0xFFC98A00), size: size * 0.5),
+        );
 
   Widget _card(Transfer t) {
     final expired = (t.daysLeft ?? 1) < 0;
     return AppCard(
-      accent: t.isPlayer ? AppColors.gold : AppColors.green,
+      accent: t.isClub ? AppColors.green : (t.isCoach ? AppColors.blue : AppColors.gold),
       onTap: () => _open(t),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -218,7 +225,7 @@ class _TransferTabState extends State<TransferTab> {
               Text('${t.position} · ${t.ageGroup}', style: const TextStyle(color: AppColors.muted, fontSize: 13.5)),
             ]),
           ),
-          TagChip(t.isPlayer ? 'SPIELER' : 'VEREIN', color: t.isPlayer ? const Color(0xFFC98A00) : AppColors.green),
+          TagChip(t.isPlayer ? 'SPIELER' : (t.isCoach ? 'TRAINER' : 'VEREIN'), color: t.isPlayer ? const Color(0xFFC98A00) : (t.isCoach ? AppColors.blue : AppColors.green)),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -339,7 +346,8 @@ class CreateTransferScreen extends StatefulWidget {
 class _CreateTransferScreenState extends State<CreateTransferScreen> {
   late Future<List<Map<String, String>>> _clubsFuture;
   List<Map<String, String>> _clubs = <Map<String, String>>[];
-  late bool _isPlayer = widget.existing?.isPlayer ?? true;
+  late bool _isPlayer = widget.existing == null ? true : !widget.existing!.isClub;
+  late bool _coach = widget.existing?.isCoach ?? false;
   String? _clubLabel;
   late String? _position = widget.existing?.position;
   late String _sport = widget.existing?.sport ?? defaultSport();
@@ -436,7 +444,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
       if (widget.existing == null) {
         final row = await db.from('transfer_posts').insert({
           ...data,
-          'kind': _isPlayer ? 'player_seeks_club' : 'club_seeks_player',
+          'kind': _isPlayer ? (_coach ? 'coach_seeks_club' : 'player_seeks_club') : 'club_seeks_player',
           'club_id': _isPlayer ? null : clubId,
           'created_by': user.id,
         }).select('id').single();
@@ -473,14 +481,26 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
           future: _clubsFuture,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-            final canChoose = widget.existing == null && _clubs.isNotEmpty;
-            final posOptions = positionsFor(_effSport);
+            final posOptions = (_isPlayer && _coach) ? coachRoles : positionsFor(_effSport);
             if (_position != null && !posOptions.contains(_position)) _position = null;
             return ListView(padding: const EdgeInsets.all(16), children: [
-              if (canChoose) ...[
-                Wrap(spacing: 8, children: [
-                  ChoiceChip(label: const Text('Ich suche einen Verein'), selected: _isPlayer, onSelected: (_) => setState(() => _isPlayer = true)),
-                  ChoiceChip(label: const Text('Wir suchen einen Spieler'), selected: !_isPlayer, onSelected: (_) => setState(() => _isPlayer = false)),
+              if (widget.existing == null) ...[
+                Wrap(spacing: 8, runSpacing: 4, children: [
+                  ChoiceChip(
+                      label: const Text('Ich suche einen Verein (Spieler)'),
+                      selected: _isPlayer && !_coach,
+                      onSelected: (_) => setState(() {
+                            _isPlayer = true;
+                            _coach = false;
+                          })),
+                  ChoiceChip(
+                      label: const Text('Ich suche einen Verein (Trainer)'),
+                      selected: _isPlayer && _coach,
+                      onSelected: (_) => setState(() {
+                            _isPlayer = true;
+                            _coach = true;
+                          })),
+                  if (_clubs.isNotEmpty) ChoiceChip(label: const Text('Wir suchen einen Spieler'), selected: !_isPlayer, onSelected: (_) => setState(() => _isPlayer = false)),
                 ]),
                 const SizedBox(height: 14),
               ],
@@ -495,11 +515,11 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                 const SizedBox(height: 12),
               ] else
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: InfoPill(sportIcon(_effSport), 'Sportart: $_effSport (vom Verein)')),
-              PickerField(label: 'Position *', value: _position, options: posOptions, onSelected: (v) => setState(() => _position = v)),
+              PickerField(label: (_isPlayer && _coach) ? 'Rolle *' : 'Position *', value: _position, options: posOptions, onSelected: (v) => setState(() => _position = v)),
               const SizedBox(height: 12),
-              PickerField(label: 'Altersgruppe *', value: _ageGroup, options: ageGroups, onSelected: (v) => setState(() => _ageGroup = v)),
+              PickerField(label: (_isPlayer && _coach) ? 'Altersgruppe, die du trainieren möchtest *' : 'Altersgruppe *', value: _ageGroup, options: ageGroups, onSelected: (v) => setState(() => _ageGroup = v)),
               const SizedBox(height: 12),
-              TextField(controller: _level, decoration: const InputDecoration(labelText: 'Spielklasse oder Niveau (optional)', hintText: 'z. B. Kreisliga', border: OutlineInputBorder())),
+              TextField(controller: _level, decoration: InputDecoration(labelText: (_isPlayer && _coach) ? 'Trainerlizenz oder Erfahrung (optional)' : 'Spielklasse oder Niveau (optional)', hintText: (_isPlayer && _coach) ? 'z. B. C-Lizenz, 5 Jahre Jugendtrainer' : 'z. B. Kreisliga', border: const OutlineInputBorder())),
               const SizedBox(height: 12),
               PickerField(label: 'Bundesland *', value: _state, options: bundeslaender, onSelected: (v) => setState(() => _state = v)),
               const SizedBox(height: 12),
@@ -520,7 +540,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
               if (_isPlayer)
                 ImageEditor(
                   controller: _imgs,
-                  title: 'Werdegang als Bild (optional)',
+                  title: _coach ? 'Werdegang oder Lizenzen als Bild (optional)' : 'Werdegang als Bild (optional)',
                   hint: 'Lade ein Foto oder einen Screenshot deines Werdegangs hoch, zum Beispiel Stationen, Vereine und Erfolge. Bis zu 4 Bilder (JPG, PNG oder WebP, je höchstens 5 MB). Sie sind nur für angemeldete Nutzer sichtbar. Dein Gesuch ist sonst ohne Namen. Entferne deshalb Name, Telefonnummer und Adresse aus dem Bild, wenn du anonym bleiben möchtest.',
                 ),
               CheckboxListTile(

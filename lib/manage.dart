@@ -229,7 +229,7 @@ class _MineScreenState extends State<MineScreen> {
               if (data.transfers.isEmpty) const InfoBox(title: 'Keine Transfer-Gesuche', body: 'Du hast im Transfermarkt noch nichts veröffentlicht.'),
               for (final t in data.transfers)
                 AppCard(
-                  accent: t.isPlayer ? AppColors.gold : AppColors.green,
+                  accent: t.isClub ? AppColors.green : (t.isCoach ? AppColors.blue : AppColors.gold),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     Text('${t.position} · ${t.ageGroup} · ${t.city}', style: const TextStyle(color: AppColors.muted)),
