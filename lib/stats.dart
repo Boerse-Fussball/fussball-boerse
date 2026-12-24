@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
+import 'theme.dart';
 
 /// Anonyme Besucherzählung: Es wird nur gezählt, nicht wer die App öffnet.
 /// Gespeichert wird lediglich pro Tag und Plattform die Zahl der Aufrufe
