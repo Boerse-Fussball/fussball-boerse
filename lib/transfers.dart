@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'images.dart';
 import 'messages.dart';
 import 'models.dart';
 import 'sports.dart';
@@ -28,6 +29,11 @@ Future<bool> confirmDeleteTransfer(BuildContext context, Transfer t) async {
     ),
   );
   if (ok != true) return false;
+  if (t.images.isNotEmpty) {
+    try {
+      await db.storage.from(transferImageBucket).remove(t.images);
+    } catch (_) {}
+  }
   try {
     final rows = await db.from('transfer_posts').delete().eq('id', t.id).select('id');
     if ((rows as List).isEmpty) throw StateError('nichts gelöscht');
@@ -219,6 +225,7 @@ class _TransferTabState extends State<TransferTab> {
           InfoPill(sportIcon(t.sport), t.sport),
           InfoPill(Icons.location_on_outlined, '${t.city} · ${t.state}'),
           if (t.level != null && t.level!.isNotEmpty) InfoPill(Icons.emoji_events_outlined, t.level!),
+          if (t.images.isNotEmpty) const InfoPill(Icons.photo_library_outlined, 'Werdegang als Bild'),
         ]),
         if (t.description != null && t.description!.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -256,6 +263,15 @@ class _TransferTabState extends State<TransferTab> {
             const SizedBox(height: 12),
             InfoPill(Icons.location_on_outlined, '${t.city} · ${t.state}'),
             if (t.description != null && t.description!.isNotEmpty) ...[const SizedBox(height: 14), Text(t.description!, style: const TextStyle(height: 1.4))],
+            if (t.images.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Text('Werdegang', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              FutureBuilder<Map<String, String>>(
+                future: signedUrlsFor(transferImageBucket, t.images),
+                builder: (context, snap) => snap.connectionState != ConnectionState.done ? const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())) : ImageStrip(paths: t.images, urls: snap.data ?? const <String, String>{}),
+              ),
+            ],
             const SizedBox(height: 14),
             if (t.contact != null && t.contact!.isNotEmpty)
               Container(
@@ -334,12 +350,14 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
   late final TextEditingController _desc = TextEditingController(text: widget.existing?.description ?? '');
   late final TextEditingController _contact = TextEditingController(text: widget.existing?.contact ?? '');
   late bool _consent = widget.existing != null;
+  late final ImageEditController _imgs = ImageEditController(transferImageBucket, widget.existing?.images ?? const <String>[]);
   bool _busy = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    if (widget.existing != null && widget.existing!.images.isNotEmpty) _imgs.loadUrls();
     _clubsFuture = _loadClubs().then((c) {
       _clubs = c;
       return c;
@@ -348,6 +366,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
 
   @override
   void dispose() {
+    _imgs.dispose();
     _level.dispose();
     _city.dispose();
     _desc.dispose();
@@ -413,18 +432,30 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
       'sport': _effSport,
     };
     try {
+      String postId;
       if (widget.existing == null) {
-        await db.from('transfer_posts').insert({
+        final row = await db.from('transfer_posts').insert({
           ...data,
           'kind': _isPlayer ? 'player_seeks_club' : 'club_seeks_player',
           'club_id': _isPlayer ? null : clubId,
           'created_by': user.id,
-        });
+        }).select('id').single();
+        postId = '${row['id']}';
       } else {
         final rows = await db.from('transfer_posts').update(data).eq('id', widget.existing!.id).select('id');
         if ((rows as List).isEmpty) throw StateError('nichts geändert');
+        postId = widget.existing!.id;
+      }
+      var imageProblem = false;
+      if (_isPlayer && _imgs.changed) {
+        imageProblem = !await _imgs.commit(postId, (all) async {
+          await db.from('transfer_posts').update({'image_paths': all}).eq('id', postId);
+        });
       }
       if (!mounted) return;
+      if (imageProblem) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dein Gesuch ist gespeichert, aber nicht alle Bilder konnten hochgeladen werden. Über Bearbeiten kannst du sie erneut hinzufügen.')));
+      }
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -486,13 +517,19 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                   border: OutlineInputBorder(),
                 ),
               ),
+              if (_isPlayer)
+                ImageEditor(
+                  controller: _imgs,
+                  title: 'Werdegang als Bild (optional)',
+                  hint: 'Lade ein Foto oder einen Screenshot deines Werdegangs hoch, zum Beispiel Stationen, Vereine und Erfolge. Bis zu 4 Bilder (JPG, PNG oder WebP, je höchstens 5 MB). Sie sind nur für angemeldete Nutzer sichtbar. Dein Gesuch ist sonst ohne Namen. Entferne deshalb Name, Telefonnummer und Adresse aus dem Bild, wenn du anonym bleiben möchtest.',
+                ),
               CheckboxListTile(
                 value: _consent,
                 onChanged: (v) => setState(() => _consent = v ?? false),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 title: Text(_isPlayer
-                    ? 'Ich bin mindestens 18 Jahre alt oder handle mit Einwilligung der Erziehungsberechtigten. Mein Gesuch darf für angemeldete Nutzer 90 Tage sichtbar sein.'
+                    ? 'Ich bin mindestens 18 Jahre alt oder handle mit Einwilligung der Erziehungsberechtigten. Mein Gesuch (auch hochgeladene Bilder) darf für angemeldete Nutzer 90 Tage sichtbar sein.'
                     : 'Ich bin berechtigt, für den Verein zu handeln. Das Gesuch darf für angemeldete Nutzer 90 Tage sichtbar sein.'),
               ),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),

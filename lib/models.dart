@@ -5,7 +5,7 @@ const playingPositions = ['Torwart', 'Abwehr', 'Mittelfeld', 'Angriff', 'Egal'];
 const ageGroups = ['Bambini', 'F-Jugend', 'E-Jugend', 'D-Jugend', 'C-Jugend', 'B-Jugend', 'A-Jugend', 'Herren', 'Frauen', 'Alte Herren'];
 
 const offerColumns = 'id, club_id, kind, match_date, venue_city, federal_state, notes, clubs(name, postal_code, sport), teams(name, age_group)';
-const transferColumns = 'id, kind, club_id, created_by, playing_position, age_group, level, federal_state, city, description, contact_info, status, expires_at, sport, clubs(name)';
+const transferColumns = 'id, kind, club_id, created_by, playing_position, age_group, level, federal_state, city, description, contact_info, status, expires_at, sport, image_paths, clubs(name)';
 
 class Offer {
   Offer({
@@ -65,10 +65,12 @@ class Transfer {
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : null,
         expiresAt = DateTime.tryParse('${m['expires_at']}')?.toLocal(),
-        sport = '${m['sport'] ?? 'Fußball'}';
+        sport = '${m['sport'] ?? 'Fußball'}',
+        images = [for (final p in (m['image_paths'] as List? ?? const [])) '$p'];
 
   final String id, kind, createdBy, position, ageGroup, state, city;
   final String sport;
+  final List<String> images;
   final String? clubId, level, description, contact, clubName;
   final DateTime? expiresAt;
 

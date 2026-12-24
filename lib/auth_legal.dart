@@ -107,6 +107,17 @@ class _ProfileTabState extends State<ProfileTab> {
     );
     if (ok != true) return;
     try {
+      final uid = db.auth.currentUser?.id;
+      if (uid != null) {
+        final rows = await db.from('transfer_posts').select('image_paths').eq('created_by', uid);
+        final imgs = <String>[
+          for (final r in (rows as List))
+            for (final p in ((r as Map)['image_paths'] as List? ?? const [])) '$p',
+        ];
+        if (imgs.isNotEmpty) await db.storage.from('transfer-images').remove(imgs);
+      }
+    } catch (_) {}
+    try {
       await db.rpc('delete_my_account');
     } catch (e) {
       if (!mounted) return;
@@ -208,7 +219,7 @@ const datenschutzSections = <List<String>>[
   ['Welche Daten wir verarbeiten', 'E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst. Im Transfermarkt zusätzlich Position, Altersgruppe, Spielklasse, Ort, eine Beschreibung und eine freiwillige Kontaktangabe, aber keinen Namen.'],
   ['Zweck und Rechtsgrundlage', 'Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).'],
   ['Dienstleister', 'Für Datenbank und Anmeldung nutzen wir Supabase. Die Daten liegen auf Servern in Frankfurt am Main (EU).'],
-  ['Sichtbarkeit', 'Spielgesuche aktiver Vereine sind für alle Nutzer sichtbar. Wir kontrollieren Vereine im Nachhinein und sperren sie bei Verstößen. Platzangebote der Platzbörse und Hallen-Events sind nur für angemeldete Nutzer sichtbar; Hallen-Events werden nach dem Veranstaltungstag nicht mehr angezeigt. Flyer und Bilder, die Vereine zu Events hochladen, sind ebenfalls nur für angemeldete Nutzer sichtbar und werden mit dem Event gelöscht. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar. Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine. Transfer-Gesuche sind nur für angemeldete Nutzer sichtbar und werden spätestens nach 90 Tagen nicht mehr angezeigt.'],
+  ['Sichtbarkeit', 'Spielgesuche aktiver Vereine sind für alle Nutzer sichtbar. Wir kontrollieren Vereine im Nachhinein und sperren sie bei Verstößen. Platzangebote der Platzbörse und Hallen-Events sind nur für angemeldete Nutzer sichtbar; Hallen-Events werden nach dem Veranstaltungstag nicht mehr angezeigt. Flyer und Bilder, die Vereine zu Events hochladen, sind ebenfalls nur für angemeldete Nutzer sichtbar und werden mit dem Event gelöscht. Das Gleiche gilt für Bilder, die Spieler zu ihrem Gesuch hochladen, zum Beispiel ihren Werdegang: Sie sind nur für angemeldete Nutzer sichtbar und werden mit dem Gesuch oder mit deinem Konto gelöscht. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar. Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine. Transfer-Gesuche sind nur für angemeldete Nutzer sichtbar und werden spätestens nach 90 Tagen nicht mehr angezeigt.'],
   ['Speicherdauer', 'Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung deines Kontos werden deine Spielgesuche und Nachrichten anonymisiert. Vereine, die nur du verwaltet hast, werden samt Inhalt gelöscht. Meldungen speichern wir nur so lange, wie es für ihre Bearbeitung nötig ist.'],
   ['Deine Rechte', 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreibe dazu an die oben genannte E-Mail-Adresse.'],
   ['Beschwerderecht', 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.'],
