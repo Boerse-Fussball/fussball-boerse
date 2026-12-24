@@ -8,6 +8,7 @@ import 'messages.dart';
 import 'models.dart';
 import 'sports.dart';
 import 'theme.dart';
+import 'wechsel.dart';
 
 String? _nullIfEmpty(String s) {
   final t = s.trim();
@@ -138,6 +139,20 @@ class _TransferTabState extends State<TransferTab> {
             final children = <Widget>[
               _hero(),
               const SizedBox(height: 16),
+              AppCard(
+                accent: AppColors.gold,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WechselRatgeberScreen())),
+                child: const Row(children: [
+                  Icon(Icons.swap_horiz, size: 30),
+                  SizedBox(width: 14),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Vereinswechsel-Ratgeber', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    SizedBox(height: 2),
+                    Text('Fristen, Ablauf und Briefvorlagen für Ab- und Anmeldung', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  ])),
+                  Icon(Icons.chevron_right),
+                ]),
+              ),
               AppCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
