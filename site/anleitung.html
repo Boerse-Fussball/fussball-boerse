@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung und Menüführung – Fußball-Börse Deutschland</title>
+<meta name="description" content="So funktioniert die Fußball-Börse: Menüführung, Sportart wechseln, Spielgesuche, Transfermarkt, Platzbörse und Hallen-Events Schritt für Schritt erklärt.">
+<meta name="theme-color" content="#04060b">
+<style>
+:root{color-scheme:dark;--bg:#04060b;--card:rgba(12,20,38,.6);--text:#f2f1ec;--muted:#a7aaa2;--y:#ffe23b;--a:#ffb020;--line:#1f2d4d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg) radial-gradient(circle at 90% 0%,rgba(255,226,59,.10),transparent 45%),radial-gradient(circle at 0% 100%,rgba(42,91,215,.30),transparent 55%),linear-gradient(180deg,#04060b,#0a1226 55%,#111f3d) fixed;min-height:100vh;color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{position:relative;overflow:hidden;color:#fff;padding:64px 0 72px;background:radial-gradient(circle at 85% 20%,rgba(255,226,59,.16),transparent 55%),linear-gradient(135deg,#0a1020,#101a33 60%,#2b2a1e);border-bottom:2px solid var(--y);box-shadow:0 8px 40px rgba(255,226,59,.25)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 90px,transparent 90px 180px)}
+.hero:after{content:"";position:absolute;right:-90px;top:50%;width:380px;height:380px;margin-top:-190px;border:3px solid rgba(255,226,59,.35);border-radius:50%;box-shadow:0 0 30px rgba(255,226,59,.25),inset 0 0 30px rgba(255,226,59,.12)}
+.hero .wrap{position:relative;z-index:1}
+.badge{display:inline-block;border:1.5px solid var(--y);color:var(--y);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:700;letter-spacing:.8px;margin:0;box-shadow:0 0 14px rgba(255,226,59,.35)}
+.hero h1{font-size:clamp(30px,6.5vw,52px);line-height:1.1;margin:16px 0 14px;font-weight:900;max-width:640px;text-shadow:0 0 22px rgba(255,226,59,.35)}
+.lead{font-size:19px;max-width:560px;margin:0 0 28px;opacity:.95}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:30px;padding:14px 30px;margin:0 10px 10px 0}
+.btn.w{background:var(--y);color:#111;box-shadow:0 0 22px rgba(255,226,59,.55)}.btn.o{border:2px solid var(--y);color:var(--y);box-shadow:0 0 14px rgba(255,226,59,.3)}
+h2{font-size:28px;margin:56px 0 18px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid rgba(255,226,59,.45);box-shadow:0 0 18px rgba(255,226,59,.14)}
+.card .ic{font-size:30px;display:block;margin-bottom:8px}.card b{display:block;font-size:18px;margin-bottom:4px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:18px 20px;border:1px solid var(--line)}
+.step:before{counter-increment:s;content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 0 14px rgba(255,226,59,.5)}
+.step b{display:block}.step span{color:var(--muted);font-size:15.5px}
+.cta{margin-top:56px;background:linear-gradient(135deg,#0a1020,#18233f);color:#fff;border-radius:26px;padding:34px 28px;border:1.5px solid var(--y);box-shadow:0 0 30px rgba(255,226,59,.25)}
+.cta h2{margin:0 0 8px}.cta p{margin:0 0 18px;opacity:.92}.cta a{color:#fff}
+a{color:var(--y)}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer a{margin-right:18px}
+.legal{padding:36px 0}.legal h1{font-size:30px}.legal h2{font-size:19px;margin:26px 0 6px}.legal p{margin:0 0 6px;white-space:pre-line}
+.card,.step{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.scene{position:fixed;right:-6vw;bottom:-2vh;width:min(86vw,640px);aspect-ratio:1;opacity:.3;pointer-events:none;z-index:0;filter:drop-shadow(0 0 10px #ffe23b) drop-shadow(0 0 28px rgba(255,226,59,.6))}
+.scene svg{width:100%;height:100%;stroke:#ffe23b;stroke-width:15}.scene .a{stroke:#ffb020;stroke-width:9}
+body>*:not(.scene){position:relative;z-index:1}
+</style>
+<style>.toc{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.toc a{border:1.5px solid var(--y);border-radius:20px;padding:6px 16px;text-decoration:none;font-weight:700;font-size:15px}.tip{border-left:4px solid var(--y);padding:10px 16px;background:var(--card);border-radius:0 14px 14px 0;margin:14px 0;color:var(--text)}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}.menu div{text-align:center;border:1.5px solid var(--y);border-radius:16px;padding:12px 6px;background:var(--card);font-weight:700;box-shadow:0 0 14px rgba(255,226,59,.18)}.menu small{display:block;font-weight:400;color:var(--muted);font-size:13px}ul.l{margin:6px 0 0;padding-left:22px}ul.l li{margin:5px 0}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin:0 4px -1px 8px}</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p class="badge">ANLEITUNG</p>
+<h1>So findest du dich in der App zurecht.</h1>
+<p class="lead">Die Menüführung Schritt für Schritt: von der Sportart bis zum Hallen-Event.</p>
+<a class="btn w" href="app/">App im Browser öffnen</a><a class="btn o" href="index.html">Zur Startseite</a>
+</div></header>
+<main class="wrap">
+
+<h2>Die Menüleiste unten</h2>
+<p>Die App hat fünf Bereiche. Du erreichst sie jederzeit über die Leiste am unteren Rand:</p>
+<div class="menu">
+<div>🏠 Start<small>Spielgesuche</small></div>
+<div>🔁 Transfers<small>Spieler und Vereine</small></div>
+<div>🛡️ Verein<small>dein Verein</small></div>
+<div>💬 Nachrichten<small>Chat</small></div>
+<div>👤 Profil<small>Konto und Design</small></div>
+</div>
+<div class="toc" style="margin-top:22px">
+<a href="#sport">Sportart wechseln</a><a href="#start">Start</a><a href="#transfers">Transfers</a><a href="#verein">Verein</a><a href="#platz">Platzbörse</a><a href="#events">Hallen-Events</a><a href="#nachrichten">Nachrichten</a><a href="#profil">Profil</a><a href="#hilfe">Hilfe</a>
+</div>
+<h2 id="sport">Sportart wechseln</h2>
+<p>Ganz oben steht <b>FUSSBALL-BÖRSE DEUTSCHLAND</b>. Die App beginnt immer mit Fußball. Es gibt 20 Sportarten, zum Beispiel Handball, Basketball, Volleyball, Tischtennis, Tennis oder Eishockey.</p>
+<ul class="l"><li>Tippe auf den <b>Pfeil rechts oder links</b> neben dem Namen, oder <b>wische auf der Startseite oder im Transfermarkt nach links oder rechts</b>.</li><li>Aus „Fußball-Börse“ wird dann zum Beispiel „Handball-Börse“. Nach der letzten Sportart folgt wieder die erste.</li><li>Alle Listen zeigen nur noch Einträge dieser Sportart: Spielgesuche, Transfermarkt, Platzbörse, Hallen-Events und „Vereine in der Nähe“.</li><li>Im Transfermarkt passen die Positionen zur Sportart, zum Beispiel Rückraum und Kreisläufer beim Handball.</li></ul>
+<h2 id="start">Start: Spielgesuche</h2>
+<p>Hier siehst du, welche Vereine einen Gegner suchen oder ein Spiel anbieten.</p>
+<ul class="l"><li>Oben im Kasten findest du die Schnellzugriffe: <b>Spiel anbieten</b>, <b>Transfermarkt</b>, <b>Platzbörse</b> und <b>Hallen-Events</b>.</li><li>Mit dem Suchfeld suchst du nach Verein, Ort oder Stichwort. Die Schaltflächen <b>Alle · Gegner gesucht · Spiel angeboten</b> filtern die Art.</li><li><b>Bundesland</b> wählst du über die Schaltfläche mit der Landkarte. Mit <b>Standort (PLZ) festlegen</b> stellst du deine Postleitzahl und den Umkreis ein, dann zeigt die Liste die Entfernung an.</li><li><b>Vereine in der Nähe</b> zeigt dir alle aktiven Vereine deiner Sportart im Umkreis.</li><li>Tippe auf einen Eintrag, um die Details zu sehen. Dort schreibst du dem Verein eine Nachricht oder meldest den Eintrag.</li><li>Eigene Einträge öffnest du genauso und tippst dann auf <b>Bearbeiten</b> oder <b>Löschen</b>.</li><li>Der gelbe Knopf <b>Spiel anbieten</b> unten rechts legt ein neues Spielgesuch an. Dafür brauchst du einen Verein mit mindestens einer Mannschaft.</li></ul>
+<h2 id="transfers">Transfers: Spieler suchen Verein, Vereine suchen Spieler</h2>
+<p>Der Transfermarkt ist nur für angemeldete Nutzer sichtbar. Es werden keine Namen veröffentlicht.</p>
+<ul class="l"><li>Oben filterst du nach <b>Spieler suchen Verein</b> oder <b>Vereine suchen Spieler</b> und nach der Position.</li><li><b>Gesuch erstellen</b> (gelber Knopf): Als Spieler wählst du die Sportart, Position, Altersgruppe, Bundesland und Ort. Als Verein suchst du einen Spieler für deine Mannschaft, die Sportart übernimmt die App von deinem Verein.</li><li>Die Kontaktangabe ist freiwillig. Gib nur an, was du teilen möchtest.</li><li>Ein Gesuch ist 90 Tage sichtbar. Du kannst es jederzeit bearbeiten oder löschen.</li></ul>
+<h2 id="verein">Verein: dein Verein und deine Mannschaften</h2>
+<p>Ohne Verein kannst du lesen und suchen. Zum Veröffentlichen brauchst du einen Verein.</p>
+<ul class="l"><li><b>Verein registrieren</b>: Sportart, Name, Bundesland, Ort und am besten die Postleitzahl eintragen. Der Verein ist <b>sofort aktiv</b>. Wir kontrollieren Vereine im Nachhinein und können sie bei Verstößen sperren. Du kannst bis zu drei Vereine anlegen.</li><li><b>Verein bearbeiten</b> ändert Name, Ort oder Sportart. Mit <b>Mannschaften</b> legst du Mannschaften an, zum Beispiel Herren oder A-Junioren.</li><li>Von hier aus erreichst du auch die <b>Platzbörse</b> und die <b>Hallen-Events</b>.</li></ul>
+<h2 id="platz">Platzbörse: Plätze anbieten oder mieten</h2>
+<p>Viele Vereine suchen im Winter einen Kunstrasen oder eine Halle. Du erreichst die Platzbörse über die Startseite oder den Bereich Verein.</p>
+<ul class="l"><li>Mit <b>Platz anbieten</b> trägst du deinen Platz ein: Untergrund, Größe, <b>Preis pro Stunde</b>, Ort und das Zeitfenster, in dem du vermietest. Ein Eintrag ist 120 Tage sichtbar.</li><li>Filter: Untergrund, Bundesland, Umkreis. Sortiert wird nach Neueste, Günstigste oder Nächste.</li><li>Im Eintrag öffnest du den <b>Belegungskalender</b>: <span class='dot' style='background:#2bb673'></span>grün = frei, <span class='dot' style='background:#ffb020'></span>orange = teilweise belegt, <span class='dot' style='background:#e5534b'></span>rot = belegt. Tippst du auf einen Tag, siehst du die einzelnen Stunden.</li><li>Der Eigentümer tippt auf eine Stunde, um sie als belegt oder frei zu markieren, oder belegt den ganzen Tag auf einmal.</li><li>Mieter wählen eine freie Zeit und fragen über <b>Zeit per Nachricht anfragen</b> beim Verein an. Preis, Vertrag und Bezahlung klären die Vereine untereinander, die App rechnet nichts ab.</li></ul>
+<h2 id="events">Hallen-Events: Turniere und Testspiele verabreden</h2>
+<p>Hier legst du Veranstaltungen in der Halle an. Es gibt drei Arten, die in der Liste und im Kalender farbig getrennt sind:</p>
+<ul class="l"><li><span class='dot' style='background:#3d8bff'></span><b>Hallenturnier</b> (blau): ein richtiges Turnier mit Spielplan und Wertung.</li><li><span class='dot' style='background:#ff4fa3'></span><b>Gaudi-Turnier</b> (pink): der Spaß steht im Vordergrund, lockere Regeln.</li><li><span class='dot' style='background:#22c7c7'></span><b>Hallen-Testspiel</b> (türkis): ein Spiel in der Halle verabreden, ohne Turnier.</li><li>Oben wechselst du zwischen <b>Kalender</b> und <b>Liste</b>. Im Kalender zeigen farbige Punkte, an welchem Tag etwas stattfindet. Tippe auf einen Tag, um die Events zu sehen.</li><li><b>Event anlegen</b>: Art, Datum, Beginn, Halle, Ort, Zahl der Teams und Startgeld eintragen. Andere Vereine melden sich mit <b>Anmelden</b> an, bis alle Plätze vergeben sind, und können die Anmeldung wieder zurückziehen.</li><li>Der Veranstalter sieht alle angemeldeten Vereine und kann sie entfernen. Das Event ist bis zum Veranstaltungstag sichtbar.</li></ul>
+<h2 id="nachrichten">Nachrichten</h2>
+<p>Hier chattest du mit anderen Vereinen. Neue Nachrichten erscheinen sofort, ohne Neuladen.</p>
+<ul class="l"><li>Eine Unterhaltung startest du im Eintrag mit <b>Nachricht an den Verein</b>.</li><li>Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine.</li><li>Unpassende Inhalte kannst du <b>melden</b> und Vereine <b>blockieren</b>.</li></ul>
+<h2 id="profil">Profil</h2>
+<p>Hier verwaltest du dein Konto.</p>
+<ul class="l"><li><b>Anmelden oder registrieren</b> mit E-Mail und Passwort. Passwort vergessen? Dann lässt du dir einen Link zum Zurücksetzen schicken.</li><li><b>Design</b>: Wähle zwischen den vier Farbwelten Nacht-Gelb, Gold, Eisblau und Rasen.</li><li>Hier findest du auch <b>Impressum und Datenschutz</b> und kannst dein <b>Konto löschen</b>.</li></ul>
+
+<h2 id="hilfe">Gut zu wissen</h2>
+<div class="tip">Die Fußball-Börse ist <b>komplett kostenlos</b>. Preise für Plätze und Startgelder bei Turnieren sind nur Angaben der Vereine. Bezahlt wird nicht über die App.</div>
+<div class="tip">Etwas nicht gefunden? Ziehe eine Liste mit dem Finger nach unten, um sie zu aktualisieren. In der Web-App hilft sonst ein Neuladen der Seite.</div>
+<div class="cta"><h2>Los geht’s</h2><p>Öffne die App direkt im Browser oder lade sie für dein Gerät.</p>
+<a class="btn w" href="app/">Im Browser öffnen</a><a class="btn o" href="index.html#download">Apps laden</a></div>
+
+</main>
+<footer><div class="wrap"><a href="index.html">Startseite</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+</body>
+</html>
