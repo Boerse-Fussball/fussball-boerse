@@ -115,7 +115,7 @@ class _TransferTabState extends State<TransferTab> {
       backgroundColor: Colors.transparent,
       floatingActionButton: loggedIn ? FloatingActionButton.extended(heroTag: null, onPressed: _create, icon: const Icon(Icons.add), label: const Text('Gesuch erstellen')) : null,
       body: loggedIn
-          ? _list()
+          ? ValueListenableBuilder<String>(valueListenable: sportNotifier, builder: (_, __, ___) => _list())
           : ListView(padding: const EdgeInsets.all(16), children: [
               _hero(),
               const SizedBox(height: 16),
@@ -134,18 +134,17 @@ class _TransferTabState extends State<TransferTab> {
         child: FutureBuilder<List<Transfer>>(
           future: _future,
           builder: (context, snap) {
+            if (_position != 'Alle' && !positionsFor(sportNotifier.value).contains(_position)) _position = 'Alle';
             final children = <Widget>[
               _hero(),
               const SizedBox(height: 16),
               AppCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SportFilterChip(onChanged: () => setState(() => _position = 'Alle')),
-                  const SizedBox(height: 4),
                   Wrap(spacing: 8, runSpacing: 4, children: [
                     for (final k in ['Alle', 'Spieler suchen Verein', 'Vereine suchen Spieler']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
                   ]),
-                  if (sportNotifier.value != allSports) ...[
+                  if (true) ...[
                     const SizedBox(height: 6),
                     Wrap(spacing: 8, runSpacing: 4, children: [
                       for (final p in ['Alle', ...positionsFor(sportNotifier.value)]) ChoiceChip(label: Text(p), selected: _position == p, onSelected: (_) => setState(() => _position = p)),

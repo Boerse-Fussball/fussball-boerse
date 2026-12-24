@@ -194,28 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          titleSpacing: 16,
-          title: Row(children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
-              child: Icon(Icons.sports_soccer, color: isDark(context) ? Colors.black : Colors.white, size: 22),
-            ),
-            const SizedBox(width: 10),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('FUSSBALL-BÖRSE', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: .6, height: 1.05)),
-              Text('DEUTSCHLAND', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: accent(context))),
-            ]),
-          ]),
+          titleSpacing: 0,
+          title: const SportHeader(),
         ),
-        body: _sceneSync(IndexedStack(index: _tab, children: [
-          _homeView(),
+        body: _swipeSports(_sceneSync(IndexedStack(index: _tab, children: [
+          ValueListenableBuilder<String>(valueListenable: sportNotifier, builder: (_, __, ___) => _homeView()),
           const TransferTab(),
           const ClubTab(),
           const MessagesTab(),
           const ProfileTab(),
-        ])),
+        ]))),
         floatingActionButton: _tab == 0
             ? FloatingActionButton.extended(heroTag: null, onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
             : null,
@@ -230,6 +218,20 @@ class _HomeScreenState extends State<HomeScreen> {
             NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
           ],
         ),
+      );
+
+  Widget _swipeSports(Widget child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: (d) {
+          if (_tab > 1) return;
+          final v = d.primaryVelocity ?? 0;
+          if (v < -300) {
+            cycleSport(1);
+          } else if (v > 300) {
+            cycleSport(-1);
+          }
+        },
+        child: child,
       );
 
   Widget _sceneSync(Widget child) {
@@ -322,8 +324,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 10),
-          SportFilterChip(onChanged: () => setState(() {})),
-          const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final k in ['Alle', 'Gegner gesucht', 'Spiel angeboten']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
           ]),

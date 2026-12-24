@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'theme.dart';
 
 const allSports = 'Alle Sportarten';
 const sportList = [
@@ -47,23 +47,20 @@ IconData sportIcon(String s) {
   }
 }
 
-/// Die gewählte Sportart gilt für alle Listen der App (Gegner, Transfermarkt, Plätze, Events, Vereine).
-final ValueNotifier<String> sportNotifier = ValueNotifier<String>(allSports);
+/// Die gewählte Sportart gilt für alle Listen der App. Beim Start ist es immer Fußball.
+final ValueNotifier<String> sportNotifier = ValueNotifier<String>('Fußball');
 
-Future<void> loadSport() async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final s = prefs.getString('sport');
-    if (s != null && (s == allSports || sportList.contains(s))) sportNotifier.value = s;
-  } catch (_) {}
-}
+Future<void> loadSport() async {}
 
 Future<void> setSport(String s) async {
   sportNotifier.value = s;
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('sport', s);
-  } catch (_) {}
+}
+
+/// Wechselt zur nächsten (1) oder vorherigen (-1) Sportart; nach der letzten folgt wieder die erste.
+void cycleSport(int delta) {
+  final i = sportList.indexOf(sportNotifier.value);
+  final next = ((i < 0 ? 0 : i) + delta + sportList.length) % sportList.length;
+  sportNotifier.value = sportList[next];
 }
 
 bool sportMatches(String sport) => sportNotifier.value == allSports || sportNotifier.value == sport;
@@ -104,7 +101,7 @@ List<String> positionsFor(String sport) {
   }
 }
 
-Future<String?> pickSport(BuildContext context, {bool withAll = true}) => showDialog<String>(
+Future<String?> pickSport(BuildContext context, {bool withAll = false}) => showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
         title: const Text('Sportart'),
@@ -135,6 +132,56 @@ class SportFilterChip extends StatelessWidget {
               onChanged?.call();
             }
           },
+        ),
+      );
+}
+
+
+/// Kopfzeile der App: „<SPORTART>-BÖRSE DEUTSCHLAND“ mit Pfeilen und Wischgeste zum Wechseln der Sportart.
+class SportHeader extends StatelessWidget {
+  const SportHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+        valueListenable: sportNotifier,
+        builder: (context, sport, _) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (v < -200) {
+              cycleSport(1);
+            } else if (v > 200) {
+              cycleSport(-1);
+            }
+          },
+          child: Row(children: [
+            IconButton(visualDensity: VisualDensity.compact, tooltip: 'Vorherige Sportart', onPressed: () => cycleSport(-1), icon: const Icon(Icons.chevron_left, size: 30)),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                child: Row(key: ValueKey<String>(sport), children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: isDark(context) ? [AppColors.neon, AppColors.neonCyan] : const [AppColors.green, AppColors.lawn])),
+                    child: Icon(sportIcon(sport), color: isDark(context) ? Colors.black : Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text('${sport.toUpperCase()}-BÖRSE', maxLines: 1, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: .6, height: 1.05)),
+                      ),
+                      Text('DEUTSCHLAND', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2.2, color: accent(context))),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
+            IconButton(visualDensity: VisualDensity.compact, tooltip: 'Nächste Sportart', onPressed: () => cycleSport(1), icon: const Icon(Icons.chevron_right, size: 30)),
+          ]),
         ),
       );
 }
