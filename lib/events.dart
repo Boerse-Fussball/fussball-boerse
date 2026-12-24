@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
 import 'config.dart';
 import 'geo.dart';
@@ -9,10 +13,12 @@ import 'theme.dart';
 
 const eventKinds = ['Hallenturnier', 'Gaudi-Turnier', 'Hallen-Testspiel'];
 const eventAgeGroups = ['Alle Altersklassen', 'Bambini', 'F-Jugend', 'E-Jugend', 'D-Jugend', 'C-Jugend', 'B-Jugend', 'A-Jugend', 'Herren', 'Alte Herren', 'Frauen', 'Mixed'];
+const eventImageBucket = 'event-images';
+const maxEventImages = 4;
 const _wd = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const _months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const eventColumns =
-    'id, club_id, created_by, title, kind, age_group, event_date, start_time, end_time, venue, federal_state, city, postal_code, team_slots, entry_fee, description, contact_info, status, clubs!hall_events_club_id_fkey(name, postal_code, sport), hall_event_teams(club_id, clubs(name))';
+    'id, club_id, created_by, title, kind, age_group, event_date, start_time, end_time, venue, federal_state, city, postal_code, team_slots, entry_fee, description, contact_info, status, image_paths, clubs!hall_events_club_id_fkey(name, postal_code, sport), hall_event_teams(club_id, clubs(name))';
 
 Color kindColor(String k) => k == 'Gaudi-Turnier' ? const Color(0xFFFF4FA3) : (k == 'Hallen-Testspiel' ? const Color(0xFF22C7C7) : const Color(0xFF3D8BFF));
 IconData kindIcon(String k) => k == 'Gaudi-Turnier' ? Icons.celebration_outlined : (k == 'Hallen-Testspiel' ? Icons.handshake_outlined : Icons.emoji_events_outlined);
@@ -56,7 +62,8 @@ class HallEvent {
         contact = m['contact_info'] as String?,
         clubName = m['clubs'] is Map ? '${(m['clubs'] as Map)['name']}' : 'Verein',
         teams = _teamsOf(m['hall_event_teams']),
-        sport = sportOfClub(m['clubs']);
+        sport = sportOfClub(m['clubs']),
+        images = [for (final p in (m['image_paths'] as List? ?? const [])) '$p'];
 
   static DateTime _parseDate(String s) {
     final p = s.split('-');
@@ -84,10 +91,21 @@ class HallEvent {
   final int slots;
   final double fee;
   final List<EventTeam> teams;
+  final List<String> images;
 
   bool get full => teams.length >= slots;
   String get timeText => end == null ? '$start Uhr' : '$start – $end Uhr';
   String get feeText => fee == 0 ? 'kein Startgeld' : 'Startgeld ${fee.toStringAsFixed(2).replaceAll('.', ',')} €';
+}
+
+Future<Map<String, String>> signedImageUrls(List<String> paths) async {
+  if (paths.isEmpty) return <String, String>{};
+  try {
+    final res = await db.storage.from(eventImageBucket).createSignedUrls(paths, 3600);
+    return {for (final r in res) r.path: r.signedUrl};
+  } catch (_) {
+    return <String, String>{};
+  }
 }
 
 Future<bool> confirmDeleteEvent(BuildContext context, HallEvent e) async {
@@ -103,6 +121,11 @@ Future<bool> confirmDeleteEvent(BuildContext context, HallEvent e) async {
     ),
   );
   if (ok != true) return false;
+  if (e.images.isNotEmpty) {
+    try {
+      await db.storage.from(eventImageBucket).remove(e.images);
+    } catch (_) {}
+  }
   try {
     final rows = await db.from('hall_events').delete().eq('id', e.id).select('id');
     if ((rows as List).isEmpty) throw StateError('nichts gelöscht');
@@ -132,9 +155,10 @@ class _KindBadge extends StatelessWidget {
 }
 
 class _EventData {
-  _EventData(this.events, this.myClubs);
+  _EventData(this.events, this.myClubs, [this.urls = const <String, String>{}]);
   final List<HallEvent> events;
   final Map<String, String> myClubs;
+  final Map<String, String> urls;
 }
 
 class HallEventsScreen extends StatefulWidget {
@@ -171,7 +195,9 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
       final c = m['clubs'];
       if (c is Map && c['status'] == 'approved') my['${m['club_id']}'] = '${c['name']}';
     }
-    return _EventData([for (final r in (rows as List)) HallEvent.fromMap(r as Map<String, dynamic>)], my);
+    final events = [for (final r in (rows as List)) HallEvent.fromMap(r as Map<String, dynamic>)];
+    final urls = await signedImageUrls([for (final e in events) ...e.images]);
+    return _EventData(events, my, urls);
   }
 
   void _reload() => setState(() => _future = _load());
@@ -451,6 +477,13 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
           accent: kindColor(e.kind),
           onTap: () => _open(e, data),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (e.images.isNotEmpty && data.urls[e.images.first] != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(aspectRatio: 16 / 9, child: Image.network(data.urls[e.images.first]!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+              ),
+              const SizedBox(height: 10),
+            ],
             Row(children: [
               Crest(e.clubName, size: 44),
               const SizedBox(width: 12),
@@ -466,6 +499,18 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
             _KindBadge(e.kind),
             const SizedBox(height: 10),
             _pills(e),
+          ]),
+        ),
+      );
+
+  void _showImage(String url) => showDialog<void>(
+        context: context,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.black,
+          insetPadding: const EdgeInsets.all(10),
+          child: Stack(children: [
+            InteractiveViewer(child: Center(child: Image.network(url))),
+            Positioned(top: 4, right: 4, child: IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, color: Colors.white))),
           ]),
         ),
       );
@@ -503,6 +548,24 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
             Text(kindHint(e.kind), style: TextStyle(color: AppColors.muted, fontSize: 13, height: 1.35)),
             const SizedBox(height: 12),
             _pills(e),
+            if (e.images.any((p) => data.urls[p] != null)) ...[
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 160,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  for (final p in e.images)
+                    if (data.urls[p] != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: GestureDetector(
+                          onTap: () => _showImage(data.urls[p]!),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(data.urls[p]!, height: 160, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+                        ),
+                      ),
+                ]),
+              ),
+              Padding(padding: const EdgeInsets.only(top: 4), child: Text('Tippe auf ein Bild, um es groß zu sehen.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
+            ],
             if (e.venue != null && e.venue!.isNotEmpty) ...[
               const SizedBox(height: 14),
               const Text('Halle', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
@@ -619,6 +682,20 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
   }
 }
 
+class _Pick {
+  _Pick(this.name, this.bytes);
+  final String name;
+  final Uint8List bytes;
+}
+
+String _imgExt(String name) {
+  final i = name.lastIndexOf('.');
+  final x = i < 0 ? '' : name.substring(i + 1).toLowerCase();
+  return (x == 'png' || x == 'webp') ? x : 'jpg';
+}
+
+String _imgMime(String ext) => ext == 'png' ? 'image/png' : (ext == 'webp' ? 'image/webp' : 'image/jpeg');
+
 class CreateEventScreen extends StatefulWidget {
   const CreateEventScreen({super.key, this.existing});
   final HallEvent? existing;
@@ -644,6 +721,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   late final TextEditingController _fee = TextEditingController(text: widget.existing == null ? '0' : widget.existing!.fee.toStringAsFixed(2).replaceAll('.', ','));
   late final TextEditingController _desc = TextEditingController(text: widget.existing?.description ?? '');
   late final TextEditingController _contact = TextEditingController(text: widget.existing?.contact ?? '');
+  late final List<String> _paths = [...(widget.existing?.images ?? const <String>[])];
+  final List<_Pick> _new = [];
+  final List<String> _removed = [];
+  Map<String, String> _urls = <String, String>{};
+  final ImagePicker _picker = ImagePicker();
   late bool _consent = widget.existing != null;
   bool _busy = false;
   String? _error;
@@ -659,6 +741,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   void initState() {
     super.initState();
     _loadFuture = _loadClubs();
+    if (widget.existing != null && widget.existing!.images.isNotEmpty) {
+      signedImageUrls(widget.existing!.images).then((m) {
+        if (mounted) setState(() => _urls = m);
+      });
+    }
   }
 
   @override
@@ -692,6 +779,39 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     if (_plz.text.trim().isEmpty && (c['plz'] ?? '').isNotEmpty) _plz.text = c['plz']!;
     if (_state == null && (c['state'] ?? '').isNotEmpty) _state = c['state'];
   }
+
+  Future<void> _addImages() async {
+    final room = maxEventImages - (_paths.length + _new.length);
+    if (room <= 0) {
+      setState(() => _error = 'Es sind höchstens $maxEventImages Bilder möglich.');
+      return;
+    }
+    try {
+      final files = await _picker.pickMultiImage(maxWidth: 1600, maxHeight: 1600, imageQuality: 82);
+      var tooBig = false;
+      for (final f in files.take(room)) {
+        final bytes = await f.readAsBytes();
+        if (bytes.length > 5 * 1024 * 1024) {
+          tooBig = true;
+          continue;
+        }
+        _new.add(_Pick(f.name, bytes));
+      }
+      if (!mounted) return;
+      setState(() => _error = tooBig ? 'Ein Bild ist größer als 5 MB und wurde übersprungen.' : null);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Die Bilder konnten nicht geladen werden.');
+    }
+  }
+
+  Widget _thumb(Widget child, VoidCallback onRemove) => Stack(children: [
+        ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 96, height: 96, child: child)),
+        Positioned(
+          top: 3,
+          right: 3,
+          child: GestureDetector(onTap: onRemove, child: const CircleAvatar(radius: 12, backgroundColor: Colors.black87, child: Icon(Icons.close, size: 14, color: Colors.white))),
+        ),
+      ]);
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -775,13 +895,39 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       'contact_info': _blank(_contact.text),
     };
     try {
+      String eventId;
       if (widget.existing == null) {
-        await db.from('hall_events').insert({...data, 'club_id': clubId, 'created_by': user.id});
+        final row = await db.from('hall_events').insert({...data, 'club_id': clubId, 'created_by': user.id}).select('id').single();
+        eventId = '${row['id']}';
       } else {
         final rows = await db.from('hall_events').update(data).eq('id', widget.existing!.id).select('id');
         if ((rows as List).isEmpty) throw StateError('nichts geändert');
+        eventId = widget.existing!.id;
+      }
+      var imageProblem = false;
+      if (_new.isNotEmpty || _removed.isNotEmpty) {
+        final uploaded = <String>[];
+        try {
+          for (var i = 0; i < _new.length; i++) {
+            final ext = _imgExt(_new[i].name);
+            final path = '$eventId/${DateTime.now().millisecondsSinceEpoch}_$i.$ext';
+            await db.storage.from(eventImageBucket).uploadBinary(path, _new[i].bytes, fileOptions: FileOptions(contentType: _imgMime(ext)));
+            uploaded.add(path);
+          }
+        } catch (_) {
+          imageProblem = true;
+        }
+        try {
+          await db.from('hall_events').update({'image_paths': [..._paths, ...uploaded]}).eq('id', eventId);
+          if (_removed.isNotEmpty) await db.storage.from(eventImageBucket).remove(_removed);
+        } catch (_) {
+          imageProblem = true;
+        }
       }
       if (!mounted) return;
+      if (imageProblem) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Das Event ist gespeichert, aber nicht alle Bilder konnten hochgeladen werden. Über Bearbeiten kannst du sie erneut hinzufügen.')));
+      }
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -872,12 +1018,36 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 maxLength: 200,
                 decoration: const InputDecoration(labelText: 'Kontakt (freiwillig)', hintText: 'E-Mail oder Telefon', helperText: 'Nur für angemeldete Nutzer sichtbar. Vereine können dich auch per Chat erreichen.', border: OutlineInputBorder()),
               ),
+              const SizedBox(height: 8),
+              const Text('Flyer und Bilder (optional)', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text('Bis zu $maxEventImages Bilder (JPG, PNG oder WebP, je höchstens 5 MB). Sie sind nur für angemeldete Nutzer sichtbar.', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                for (final p in _paths)
+                  _thumb(_urls[p] == null ? const Center(child: Icon(Icons.image_outlined)) : Image.network(_urls[p]!, fit: BoxFit.cover), () => setState(() {
+                        _paths.remove(p);
+                        _removed.add(p);
+                      })),
+                for (final n in _new) _thumb(Image.memory(n.bytes, fit: BoxFit.cover), () => setState(() => _new.remove(n))),
+                if (_paths.length + _new.length < maxEventImages)
+                  InkWell(
+                    onTap: _addImages,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(border: Border.all(color: AppColors.muted), borderRadius: BorderRadius.circular(12)),
+                      child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add_photo_alternate_outlined, size: 30), SizedBox(height: 4), Text('Bild', style: TextStyle(fontSize: 12))]),
+                    ),
+                  ),
+              ]),
               CheckboxListTile(
                 value: _consent,
                 onChanged: (v) => setState(() => _consent = v ?? false),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Ich bin berechtigt, das Event für den Verein anzulegen. Es ist für angemeldete Nutzer bis zum Veranstaltungstag sichtbar. Startgeld und Regeln klären die Vereine untereinander.'),
+                title: const Text('Ich bin berechtigt, das Event für den Verein anzulegen. Es ist für angemeldete Nutzer bis zum Veranstaltungstag sichtbar. Startgeld und Regeln klären die Vereine untereinander. Für hochgeladene Bilder habe ich die Rechte, und erkennbare Personen sind einverstanden.'),
               ),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
               const SizedBox(height: 14),

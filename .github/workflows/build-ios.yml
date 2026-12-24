@@ -24,6 +24,10 @@ jobs:
         run: |
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Fußball-Börse" ios/Runner/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Fußball-Börse" ios/Runner/Info.plist
 
+      - name: Foto-Zugriff erklären
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Für Flyer und Bilder zu deinen Events." ios/Runner/Info.plist
+
       - name: Pakete laden
         run: flutter pub get
 
