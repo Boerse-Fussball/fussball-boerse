@@ -68,6 +68,22 @@ var t=x.match_date.split('-');p.textContent=t[2]+'.'+t[1]+'.'+t[0]+(x.kickoff?' 
 </script>
 """.replace("__SUPA__", SUPA).replace("__KEY__", KEY)
 
+INFO = """<div id="info" data-club="{cid}"></div>
+<script>
+(function(){
+var box=document.getElementById('info');var cid=box.getAttribute('data-club');
+var H={apikey:'__KEY__','Content-Type':'application/json'};
+function add(t,txt){var h=document.createElement('h2');h.textContent=t;box.appendChild(h);var p=document.createElement('p');p.textContent=txt;box.appendChild(p);}
+fetch('__SUPA__/rest/v1/rpc/club_training_public',{method:'POST',headers:H,body:JSON.stringify({p_id:cid})}).then(function(r){return r.ok?r.json():null;}).then(function(t){if(typeof t==='string'&&t){add('Training und Infos',t);}}).catch(function(){});
+fetch('__SUPA__/rest/v1/results?select=played_on,league,home_team,away_team,goals_home,goals_away&club_id=eq.'+encodeURIComponent(cid)+'&order=played_on.desc&limit=8',{headers:H}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+if(!rows||!rows.length)return;
+var h=document.createElement('h2');h.textContent='Letzte Ergebnisse';box.appendChild(h);
+rows.forEach(function(x){var c=document.createElement('div');c.className='card';var b=document.createElement('b');b.textContent=x.home_team+' '+x.goals_home+' : '+x.goals_away+' '+x.away_team;var p=document.createElement('p');var d=x.played_on.split('-');p.textContent=d[2]+'.'+d[1]+'.'+d[0]+(x.league?' · '+x.league:'');c.appendChild(b);c.appendChild(p);box.appendChild(c);});
+}).catch(function(){});
+})();
+</script>
+""".replace("__SUPA__", SUPA).replace("__KEY__", KEY)
+
 urls = []
 for c in clubs:
     name, city, land, sport = c["name"], c["city"], c["federal_state"], c.get("sport") or "Fußball"
@@ -82,6 +98,7 @@ for c in clubs:
     if c.get("agreed_matches"):
         body += "<p><b>%d vereinbarte Spiele</b> über die Fußball-Börse.</p>\n" % c["agreed_matches"]
     body += LIVE.replace('{cid}', c["id"])
+    body += INFO.replace('{cid}', c["id"])
     body += "<p><a href=\"../testspiele-%s.html\">Mehr Testspiele in %s</a></p>\n" % (slug(land), e(land))
     body += CTA.format(up="../") + FOOT.format(up="../")
     open(os.path.join(out, "verein", fn), "w", encoding="utf-8").write(body)
