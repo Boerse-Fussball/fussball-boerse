@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abmeldung Spieler: Schreiben an den alten Verein erstellen</title>
+<meta name="description" content="Kostenloser Generator für das Abmeldeschreiben beim Vereinswechsel: Formular ausfüllen, Text kopieren oder drucken.">
+<link rel="canonical" href="https://boerse-fussball.github.io/fussball-boerse/abmeldung-generator.html">
+<meta name="theme-color" content="#04060b">
+<meta property="og:title" content="Abmeldung Spieler: Schreiben an den alten Verein erstellen">
+<meta property="og:description" content="Kostenloser Generator für das Abmeldeschreiben beim Vereinswechsel: Formular ausfüllen, Text kopieren oder drucken.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boerse-fussball.github.io/fussball-boerse/abmeldung-generator.html">
+<meta property="og:image" content="https://boerse-fussball.github.io/fussball-boerse/werbespot.jpg">
+<link rel="stylesheet" href="seite.css">
+<style>@media print{body{background:#fff!important;color:#000!important}.top,.cta,footer,.noprint{display:none!important}h1,h2,p,li,td,th,b{color:#000!important;text-shadow:none!important}.card{box-shadow:none;background:#fff;border-color:#999}}input,textarea,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #3a4a72;background:#0c1426;color:#f2f1ec}label{display:block;margin:12px 0 4px;font-weight:700}button.b{font:700 16px system-ui;padding:12px 24px;border:0;border-radius:30px;background:#ffe23b;color:#111;cursor:pointer;margin:8px 8px 0 0}button.o{background:transparent;color:#ffe23b;border:2px solid #ffe23b}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Abmeldeschreiben für den Vereinswechsel", "description": "Kostenloser Generator für das Abmeldeschreiben beim Vereinswechsel: Formular ausfüllen, Text kopieren oder drucken.", "inLanguage": "de", "url": "https://boerse-fussball.github.io/fussball-boerse/abmeldung-generator.html", "applicationCategory": "SportsApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="./">Fußball-Börse</a><a href="ratgeber.html">Ratgeber</a><a href="app/">App öffnen</a></div></div>
+<main class="wrap">
+<h1>Abmeldeschreiben für den Vereinswechsel</h1>
+<p class="lead">Fülle das Formular aus und kopiere dein fertiges Abmeldeschreiben. Schicke es am besten per Einschreiben an deinen alten Verein und hebe den Beleg auf.</p>
+<div class="card noprint">
+<div class="row">
+<div><label for="n">Dein Name</label><input id="n" autocomplete="off"></div>
+<div><label for="g">Geburtsdatum</label><input id="g" placeholder="TT.MM.JJJJ"></div>
+</div>
+<label for="s">Straße und Hausnummer</label><input id="s" autocomplete="off">
+<label for="o">PLZ und Ort</label><input id="o" autocomplete="off">
+<label for="v">Alter Verein</label><input id="v" autocomplete="off">
+<label for="va">Anschrift des alten Vereins</label><input id="va" autocomplete="off">
+<label for="z">Abmeldung zum</label>
+<select id="z"><option value="30.06.">30. Juni (Wechsel im Sommer)</option><option value="31.12.">31. Dezember (Wechsel im Winter)</option><option value="">Ende der laufenden Spielzeit</option></select>
+<label><input id="u" type="checkbox" style="width:auto"> Ich bin unter 18 Jahre alt (Unterschrift der Eltern)</label>
+</div>
+<h2>Dein Schreiben</h2>
+<pre id="brief"></pre>
+<div class="noprint"><button class="b o" id="print">Drucken</button><button class="b o" id="copy">Text kopieren</button></div>
+<p class="note">Deine Eingaben bleiben auf deinem Gerät. Beachte die Regeln deines Landesverbands, siehe <a href="wechselfristen-fussball.html">Wechselfristen im Fußball</a>. Diese Vorlage ist keine Rechtsberatung. Die Mitgliedschaft im Verein und die Spielberechtigung sind zwei Dinge. Willst du ganz aus dem Verein austreten, beachte die Kündigungsfrist in der Satzung.</p>
+<div class="cta"><h2>Mehr als ein Werkzeug</h2><p>Die Fußball-Börse bringt Vereine zusammen: Gegner, Hallen, Spieler und Trainer. Kostenlos.</p><a class="btn" href="app/">App im Browser öffnen</a><a class="btn" href="./#download">Download</a></div>
+</main>
+<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+<script>(function(){
+var $=function(i){return document.getElementById(i)};
+function d(){var t=new Date();return String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')+'.'+t.getFullYear();}
+function v(i,f){return ($(i).value||'').trim()||f;}
+function render(){
+ var z=$('z').value;var ort=v('o','PLZ Ort');
+ var t=v('n','Vorname Nachname')+'\n'+v('s','Straße Hausnummer')+'\n'+ort+'\nGeburtsdatum: '+v('g','TT.MM.JJJJ')+'\n\nAn den\n'+v('v','Name des Vereins')+'\n'+v('va','Anschrift des Vereins')+'\n\n'+ort.replace(/^\d+\s*/,'')+', '+d()+'\n\nAbmeldung als Spieler\n\nSehr geehrte Damen und Herren,\n\nhiermit melde ich mich '+(z?'zum '+z+(z==='30.06.'?String(new Date().getFullYear()):(new Date().getMonth()>6?String(new Date().getFullYear()):String(new Date().getFullYear()-1)))+' ':'zum Ende der laufenden Spielzeit ')+'fristgerecht als Spieler bei Ihrem Verein ab. Ich bitte um schriftliche Bestätigung des Eingangs und um Bearbeitung innerhalb der satzungsgemäßen Frist.\n\nMit freundlichen Grüßen\n\n\n'+v('n','Unterschrift')+($('u').checked?'\n\n(Unterschrift eines Erziehungsberechtigten)':'');
+ $('brief').textContent=t;return t;}
+['n','g','s','o','v','va','z','u'].forEach(function(i){$(i).addEventListener('input',render);$(i).addEventListener('change',render);});
+$('print').addEventListener('click',function(){window.print();});
+$('copy').addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(render());});
+render();})();</script></body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnierplaner: Spielplan für Hallenturniere kostenlos erstellen</title>
+<meta name="description" content="Kostenloser Spielplan-Generator für Hallenturniere: Mannschaften eingeben, Spielzeit und Felder wählen, Plan drucken oder per WhatsApp teilen.">
+<link rel="canonical" href="https://boerse-fussball.github.io/fussball-boerse/turnierplaner.html">
+<meta name="theme-color" content="#04060b">
+<meta property="og:title" content="Turnierplaner: Spielplan für Hallenturniere kostenlos erstellen">
+<meta property="og:description" content="Kostenloser Spielplan-Generator für Hallenturniere: Mannschaften eingeben, Spielzeit und Felder wählen, Plan drucken oder per WhatsApp teilen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boerse-fussball.github.io/fussball-boerse/turnierplaner.html">
+<meta property="og:image" content="https://boerse-fussball.github.io/fussball-boerse/werbespot.jpg">
+<link rel="stylesheet" href="seite.css">
+<style>@media print{body{background:#fff!important;color:#000!important}.top,.cta,footer,.noprint{display:none!important}h1,h2,p,li,td,th,b{color:#000!important;text-shadow:none!important}.card{box-shadow:none;background:#fff;border-color:#999}}input,textarea,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #3a4a72;background:#0c1426;color:#f2f1ec}label{display:block;margin:12px 0 4px;font-weight:700}button.b{font:700 16px system-ui;padding:12px 24px;border:0;border-radius:30px;background:#ffe23b;color:#111;cursor:pointer;margin:8px 8px 0 0}button.o{background:transparent;color:#ffe23b;border:2px solid #ffe23b}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Turnierplaner für Hallenturniere", "description": "Kostenloser Spielplan-Generator für Hallenturniere: Mannschaften eingeben, Spielzeit und Felder wählen, Plan drucken oder per WhatsApp teilen.", "inLanguage": "de", "url": "https://boerse-fussball.github.io/fussball-boerse/turnierplaner.html", "applicationCategory": "SportsApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="./">Fußball-Börse</a><a href="ratgeber.html">Ratgeber</a><a href="app/">App öffnen</a></div></div>
+<main class="wrap">
+<h1>Turnierplaner für Hallenturniere</h1>
+<p class="lead">Gib die Mannschaften ein und bekomme den fertigen Spielplan für dein Hallenturnier: jeder gegen jeden, mit Uhrzeiten und Feldern. Bei sechs oder mehr Teams kannst du zwei Gruppen mit Halbfinale und Finale wählen.</p>
+<div class="card noprint">
+<label for="teams">Mannschaften (eine pro Zeile, 3 bis 16)</label>
+<textarea id="teams" rows="8" placeholder="SG Beispiel&#10;SV Musterdorf&#10;FC Halle&#10;TSV Winter"></textarea>
+<div class="row">
+<div><label for="start">Beginn</label><input id="start" type="time" value="10:00"></div>
+<div><label for="dur">Spielzeit (Minuten)</label><input id="dur" type="number" min="3" max="60" value="10"></div>
+<div><label for="pause">Pause (Minuten)</label><input id="pause" type="number" min="0" max="30" value="2"></div>
+<div><label for="fields">Spielfelder</label><input id="fields" type="number" min="1" max="4" value="1"></div>
+</div>
+<label><input id="groups" type="checkbox" style="width:auto"> In zwei Gruppen mit Halbfinale, Spiel um Platz 3 und Finale (ab 6 Teams)</label>
+<button class="b" id="go">Spielplan erstellen</button>
+</div>
+<div id="out"></div>
+<div class="noprint" id="acts" hidden><button class="b o" id="print">Drucken</button><button class="b o" id="copy">Text kopieren</button><button class="b o" id="wa">Per WhatsApp teilen</button></div>
+<p class="note">Die Eingaben bleiben auf deinem Gerät und werden nicht gespeichert oder gesendet. Prüfe den Plan vor dem Turnier und passe ihn bei Bedarf an die Regeln deines Veranstalters an.</p>
+<h2>Turnier ausschreiben</h2>
+<p>Hast du den Plan, suchst du noch Teilnehmer? Veröffentliche dein Turnier in der <a href="app/">Fußball-Börse</a>. Tipps stehen in der <a href="hallenturnier-organisieren.html">Checkliste für Hallenturniere</a>.</p>
+<div class="cta"><h2>Mehr als ein Werkzeug</h2><p>Die Fußball-Börse bringt Vereine zusammen: Gegner, Hallen, Spieler und Trainer. Kostenlos.</p><a class="btn" href="app/">App im Browser öffnen</a><a class="btn" href="./#download">Download</a></div>
+</main>
+<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+<script>(function(){
+function pad(x){return String(x).padStart(2,'0');}
+function rr(list){var t=list.slice();if(t.length%2)t.push(null);var n=t.length,rounds=[];for(var r=0;r<n-1;r++){var m=[];for(var i=0;i<n/2;i++){var a=t[i],b=t[n-1-i];if(a&&b)m.push([a,b]);}rounds.push(m);t.splice(1,0,t.pop());}return rounds;}
+function plan(names,o){
+  var groups=o.groups&&names.length>=6;var rounds=[];
+  if(groups){var A=[],B=[];names.forEach(function(n,i){(i%2?B:A).push(n);});var ra=rr(A),rb=rr(B),L=Math.max(ra.length,rb.length);
+    for(var i=0;i<L;i++){var m=[];(ra[i]||[]).forEach(function(x){m.push({t:x[0]+' – '+x[1],g:'Gruppe A'});});(rb[i]||[]).forEach(function(x){m.push({t:x[0]+' – '+x[1],g:'Gruppe B'});});rounds.push(m);}
+    rounds.push([{t:'1. Gruppe A – 2. Gruppe B',g:'Halbfinale 1'},{t:'1. Gruppe B – 2. Gruppe A',g:'Halbfinale 2'}]);
+    rounds.push([{t:'Verlierer HF 1 – Verlierer HF 2',g:'Spiel um Platz 3'}]);
+    rounds.push([{t:'Sieger HF 1 – Sieger HF 2',g:'Finale'}]);
+  } else {rr(names).forEach(function(r){rounds.push(r.map(function(x){return {t:x[0]+' – '+x[1],g:''};}));});}
+  var rows=[],cur=o.start;
+  rounds.forEach(function(r){for(var k=0;k<r.length;k+=o.fields){r.slice(k,k+o.fields).forEach(function(m,j){rows.push({time:pad(Math.floor(cur/60)%24)+':'+pad(cur%60),field:j+1,t:m.t,g:m.g});});cur+=o.dur+o.pause;}});
+  return {rows:rows,end:cur-o.pause};
+}
+
+var $=function(i){return document.getElementById(i)};var last='';
+function parseT(s){var p=(s||'10:00').split(':');return (+p[0])*60+(+p[1]);}
+$('go').addEventListener('click',function(){
+  var names=$('teams').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);var out=$('out');out.textContent='';
+  if(names.length<3||names.length>16){var p=document.createElement('p');p.textContent='Bitte 3 bis 16 Mannschaften eintragen, eine pro Zeile.';out.appendChild(p);$('acts').hidden=true;return;}
+  var o={start:parseT($('start').value),dur:Math.max(3,+$('dur').value||10),pause:Math.max(0,+$('pause').value||0),fields:Math.min(4,Math.max(1,+$('fields').value||1)),groups:$('groups').checked};
+  var r=plan(names,o);var h=document.createElement('h2');h.textContent='Spielplan';out.appendChild(h);
+  var tb=document.createElement('table');var hd=document.createElement('tr');['Zeit','Feld','Spiel','Runde'].forEach(function(x){var th=document.createElement('th');th.textContent=x;hd.appendChild(th);});tb.appendChild(hd);
+  var txt='Spielplan Hallenturnier\n';
+  r.rows.forEach(function(x){var tr=document.createElement('tr');[x.time,String(x.field),x.t,x.g].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);txt+=x.time+' Feld '+x.field+': '+x.t+(x.g?' ('+x.g+')':'')+'\n';});
+  out.appendChild(tb);var e=r.end;var n=document.createElement('p');n.textContent='Voraussichtliches Ende: '+pad(Math.floor(e/60)%24)+':'+pad(e%60)+' Uhr. '+r.rows.length+' Spiele.';out.appendChild(n);
+  txt+='Ende ca. '+pad(Math.floor(e/60)%24)+':'+pad(e%60)+' Uhr\nErstellt mit der Fußball-Börse: https://boerse-fussball.github.io/fussball-boerse/turnierplaner.html';last=txt;$('acts').hidden=false;});
+$('print').addEventListener('click',function(){window.print();});
+$('copy').addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(last);});
+$('wa').addEventListener('click',function(){window.open('https://wa.me/?text='+encodeURIComponent(last),'_blank','noopener');});
+})();</script></body>
+</html>

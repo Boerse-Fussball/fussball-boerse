@@ -72,6 +72,18 @@ body>*:not(.scene){position:relative;z-index:1}
 <div class="card"><span class="ic">⚡</span><b>Chat in Echtzeit</b><p>Nachrichten kommen sofort an, ohne Neuladen.</p></div>
 <div class="card"><span class="ic">🛡️</span><b>Kontrollierte Vereine</b><p>Vereine sind sofort aktiv und werden im Nachhinein kontrolliert. Bei Verstößen sperren wir sie. Eigene Einträge änderst oder löschst du jederzeit.</p></div>
 </div>
+<h2>Aktuell in der Börse</h2>
+<div id="livehome"><p>Lade aktuelle Gesuche …</p></div>
+<p><a href="testspiele-regionen.html">Alle Bundesländer ansehen</a></p>
+<h2>Nächste Wechselfristen</h2>
+<div id="fristen"></div>
+<p><a href="wechselfristen-fussball.html">Wechselfristen erklärt</a> · <a href="abmeldung-generator.html">Abmeldeschreiben erstellen</a></p>
+<h2>Werkzeuge</h2>
+<div class="grid">
+<a class="card" href="turnierplaner.html" style="text-decoration:none;color:inherit"><b>Turnierplaner</b><p>Spielplan für dein Hallenturnier in Sekunden.</p></a>
+<a class="card" href="abmeldung-generator.html" style="text-decoration:none;color:inherit"><b>Abmeldeschreiben</b><p>Fertiges Schreiben für den Vereinswechsel.</p></a>
+<a class="card" href="plakat.html" style="text-decoration:none;color:inherit"><b>Plakat mit QR-Code</b><p>Zum Ausdrucken für Vereinsheim und Platz.</p></a>
+</div>
 <h2>Ratgeber für Vereine</h2>
 <div class="grid">
 <a class="card" href="wechselfristen-fussball.html" style="text-decoration:none;color:inherit"><b>Wechselfristen</b><p>Fristen, Ablauf und Vorlage für den Vereinswechsel.</p></a>
@@ -93,6 +105,16 @@ body>*:not(.scene){position:relative;z-index:1}
 <h2>Gut zu wissen</h2>
 <p>Die Plattform vermittelt Kontakte zwischen Vereinen. Eine offizielle Verlegung von Pflichtspielen wird nicht durch die App genehmigt. Dafür gelten die Regeln des zuständigen Fußballverbandes.</p>
 </main>
-<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="plakat.html">Plakat</a><a href="testspiele-regionen.html">Testspiele nach Bundesland</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
-</body>
+<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="plakat.html">Plakat</a><a href="turnierplaner.html">Turnierplaner</a><a href="testspiele-regionen.html">Testspiele nach Bundesland</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+<script>(function(){
+var L={opponent_needed:'Gegner gesucht',match_offered:'Spiel angeboten',reschedule_contact:'Spielverlegung'};
+var box=document.getElementById('livehome');if(!box)return;
+var d=new Date();var today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fetch('https://xgbpskqkyplaewyxvpoz.supabase.co/rest/v1/match_posts?select=kind,match_date,venue_city,federal_state,clubs(name,sport),teams(name,age_group)&status=eq.open&match_date=gte.'+today+'&order=match_date&limit=200',{headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnYnBza3FreXBsYWV3eXh2cG96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDY1MDQsImV4cCI6MjExMzQyMjUwNH0.UsLPicoa99RYJDgcIIDeATW2UmlSfxPWGIAcqf-PUDM'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(rows){
+rows=rows.filter(function(x){return !x.clubs||!x.clubs.sport||x.clubs.sport==='Fußball';});box.textContent='';
+var h=document.createElement('p');h.textContent=rows.length?(rows.length+(rows.length===1?' offenes Gesuch':' offene Gesuche')+' aktuell in der Börse. Die nächsten Termine:'):'Noch kein offenes Gesuch. Sei der Erste und stelle dein Spiel ein.';box.appendChild(h);
+rows.slice(0,5).forEach(function(x){var c=document.createElement('div');c.className='card';var b=document.createElement('b');b.textContent=(x.clubs&&x.clubs.name)||'Verein';var p=document.createElement('p');var t=x.match_date.split('-');
+p.textContent=(L[x.kind]||'Gesuch')+' · '+t[2]+'.'+t[1]+'.'+t[0]+(x.teams?' · '+x.teams.name+' ('+x.teams.age_group+')':'')+(x.venue_city?' · '+x.venue_city:'')+(x.federal_state?' · '+x.federal_state:'');c.appendChild(b);c.appendChild(p);box.appendChild(c);});
+}).catch(function(){box.textContent='Die aktuellen Gesuche findest du direkt in der App.';});
+})();</script><script src="fristen.js"></script></body>
 </html>
