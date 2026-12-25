@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testspiele in Hamburg: Gegner finden und Spiele anbieten | Fußball-Börse</title>
+<meta name="description" content="Aktuelle Testspiel-Gesuche und Angebote von Fußballvereinen in Hamburg. Gegner finden, Spiele anbieten, kostenlos.">
+<link rel="canonical" href="https://boerse-fussball.github.io/fussball-boerse/testspiele-hamburg.html">
+<meta name="theme-color" content="#04060b">
+<meta property="og:title" content="Testspiele in Hamburg: Gegner finden und Spiele anbieten | Fußball-Börse">
+<meta property="og:description" content="Aktuelle Testspiel-Gesuche und Angebote von Fußballvereinen in Hamburg. Gegner finden, Spiele anbieten, kostenlos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boerse-fussball.github.io/fussball-boerse/testspiele-hamburg.html">
+<meta property="og:image" content="https://boerse-fussball.github.io/fussball-boerse/werbespot.jpg">
+<link rel="stylesheet" href="seite.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Testspiele in Hamburg: Gegner und Spiele", "description": "Aktuelle Testspiel-Gesuche und Angebote von Fußballvereinen in Hamburg. Gegner finden, Spiele anbieten, kostenlos.", "inLanguage": "de", "url": "https://boerse-fussball.github.io/fussball-boerse/testspiele-hamburg.html", "dateModified": "2026-12-25"}</script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="./">Fußball-Börse</a><a href="ratgeber.html">Ratgeber</a><a href="app/">App öffnen</a></div></div>
+<main class="wrap">
+<h1>Testspiele in Hamburg: Gegner und Spiele</h1>
+<p class="lead">Du suchst einen Gegner für ein Testspiel in Hamburg? Hier siehst du die aktuellen Gesuche und Angebote von Vereinen aus Hamburg, direkt aus der Fußball-Börse.</p>
+<h2>Aktuelle Gesuche in Hamburg</h2>
+<div id="live" data-land="Hamburg"><p>Lade aktuelle Gesuche …</p></div>
+<noscript><p>Für die Liste wird JavaScript benötigt. Die Gesuche findest du auch in der App.</p></noscript>
+<h2>Zuständiger Verband</h2>
+<p>Für Spielbetrieb, Passstelle und Wechsel in Hamburg ist der folgende Verband zuständig: Hamburger Fußball-Verband (HFV). Pflichtspiele verlegt nur der Verband, ein Testspiel vereinbarst du direkt mit dem anderen Verein.</p>
+<h2>Mehr für Vereine in Hamburg</h2>
+<ul><li><a href="testspiel-gegner-finden.html">So findest du schnell einen Testspielgegner</a></li><li><a href="hallenturnier-organisieren.html">Hallenturnier organisieren: die Checkliste</a></li><li><a href="wechselfristen-fussball.html">Wechselfristen im Fußball</a></li></ul>
+<script>
+(function(){
+var L={opponent_needed:'Gegner gesucht',match_offered:'Spiel angeboten',reschedule_contact:'Spielverlegung'};
+var box=document.getElementById('live');var land=box.getAttribute('data-land');
+var d=new Date();var today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+var u='https://xgbpskqkyplaewyxvpoz.supabase.co/rest/v1/match_posts?select=kind,match_date,kickoff,venue_city,federal_state,clubs(name,sport),teams(name,age_group)&status=eq.open&federal_state=eq.'+encodeURIComponent(land)+'&match_date=gte.'+today+'&order=match_date&limit=60';
+fetch(u,{headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnYnBza3FreXBsYWV3eXh2cG96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDY1MDQsImV4cCI6MjExMzQyMjUwNH0.UsLPicoa99RYJDgcIIDeATW2UmlSfxPWGIAcqf-PUDM'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(rows){
+rows=rows.filter(function(x){return !x.clubs||!x.clubs.sport||x.clubs.sport==='Fußball';}).slice(0,15);
+box.textContent='';
+if(!rows.length){var p=document.createElement('p');p.textContent='Im Moment ist hier noch kein Gesuch eingetragen. Sei der Erste und stelle dein Spiel ein.';box.appendChild(p);return;}
+rows.forEach(function(x){var c=document.createElement('div');c.className='card';var b=document.createElement('b');b.textContent=(x.clubs&&x.clubs.name)||'Verein';var p=document.createElement('p');
+var t=x.match_date.split('-');var s=(L[x.kind]||'Gesuch')+' · '+t[2]+'.'+t[1]+'.'+t[0]+(x.kickoff?' · '+x.kickoff.slice(0,5)+' Uhr':'')+(x.teams?' · '+x.teams.name+' ('+x.teams.age_group+')':'')+(x.venue_city?' · '+x.venue_city:'');p.textContent=s;c.appendChild(b);c.appendChild(p);box.appendChild(c);});
+}).catch(function(){box.textContent='Die aktuellen Gesuche findest du direkt in der App.';});
+})();
+</script>
+<div class="cta"><h2>Dein Gesuch kostenlos veröffentlichen</h2><p>Lege deinen Verein an und stelle dein Spiel ein. Andere Vereine sehen es sofort und schreiben dich an.</p><a class="btn" href="app/">App im Browser öffnen</a><a class="btn" href="./#download">Download</a></div>
+</main>
+<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+</body>
+</html>
