@@ -12,6 +12,7 @@ import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
 import 'anleitung.dart';
+import 'ticker.dart';
 import 'aushilfen.dart';
 import 'merkliste.dart';
 import 'mitteilungen.dart';
@@ -221,7 +222,9 @@ class _HomeScreenState extends State<HomeScreen> {
         floatingActionButton: _tab == 0
             ? FloatingActionButton.extended(heroTag: null, onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
             : null,
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (_tab == 0) const NewsTicker(),
+          NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (value) => setState(() => _tab = value),
           destinations: const [
@@ -232,6 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
             NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
           ],
         ),
+        ]),
       );
 
   Widget _swipeSports(Widget child) => GestureDetector(
