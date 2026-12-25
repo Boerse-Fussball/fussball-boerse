@@ -2,7 +2,7 @@ name: Webseite und Web-App bauen
 
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       deploy:
@@ -57,6 +57,10 @@ jobs:
       - name: Vereinsseiten erzeugen
         continue-on-error: true
         run: python3 tool/gen_clubs.py _site
+
+      - name: Fußball-Nachrichten holen
+        continue-on-error: true
+        run: python3 tool/gen_news.py _site
 
       - uses: actions/upload-pages-artifact@v3
         with:
