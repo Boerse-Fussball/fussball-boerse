@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://boerse-fussball.github.io/fussball-boerse/sitemap.xml
