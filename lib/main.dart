@@ -12,6 +12,7 @@ import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
 import 'anleitung.dart';
+import 'push.dart';
 import 'mehr.dart';
 import 'ticker.dart';
 import 'aushilfen.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
   await loadSport();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   trackVisit();
+  initPush();
   runApp(const FussballBoerseApp());
 }
 

@@ -27,12 +27,17 @@ jobs:
 
       - name: Internet-Berechtigung und App-Name setzen
         run: |
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|android:label="[^"]*"|android:label="Fußball-Börse"|' android/app/src/main/AndroidManifest.xml
           grep -n 'INTERNET\|android:label' android/app/src/main/AndroidManifest.xml
 
       - name: Pakete laden
         run: flutter pub get
+
+      - name: Firebase-Daten einsetzen (nur wenn hinterlegt)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: python3 tool/gen_firebase_options.py
 
       - name: App-Symbol erzeugen
         run: dart run flutter_launcher_icons
