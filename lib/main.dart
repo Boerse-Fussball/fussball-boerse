@@ -11,6 +11,7 @@ import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
+import 'anleitung.dart';
 import 'aushilfen.dart';
 import 'merkliste.dart';
 import 'mitteilungen.dart';
@@ -199,11 +200,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    HelpButton.hinweisEinmal(context);
+    return _scaffold(context);
+  }
+
+  Widget _scaffold(BuildContext context) => Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: const SportHeader(),
-          actions: const [NotificationBell()],
+          actions: const [HelpButton(), NotificationBell()],
         ),
         body: _swipeSports(_sceneSync(IndexedStack(index: _tab, children: [
           ValueListenableBuilder<String>(valueListenable: sportNotifier, builder: (_, __, ___) => _homeView()),
