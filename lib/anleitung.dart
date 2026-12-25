@@ -77,6 +77,10 @@ const _secs = <_Sec>[
     'Unter „Spieltag und mehr“ → „Meine Erfolge“ siehst du deine Stufe (Neuling, Stammspieler, Kapitän, Vereinslegende, Ehrenmitglied) und deine Abzeichen. Punkte gibt es für echte Aktionen: Profil anlegen, Testspiele bestätigen, Spiele bewerten, tippen, Fahrten, Aushilfen, Hallen und Plätze einstellen und für lange Mitgliedschaft.',
     'Es gibt nur Ehre, keine Preise und kein Geld. Nur du siehst deine Erfolge.',
   ]),
+  _Sec('💶', 'Förderfinder', [
+    'Unter „Spieltag und mehr“ → „Förderfinder“ findest du Zuschüsse und Stiftungen für Sportvereine von Bund, Ländern, Sportbünden und Stiftungen. Wähle dein Bundesland und den Zweck, zum Beispiel Sportstätten, Jugend oder Ehrenamt.',
+    'Jede Karte hat einen Link zur offiziellen Stelle. Die Angaben sind ohne Gewähr, Fristen und Bedingungen prüfst du bitte beim Geber.',
+  ]),
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
   ]),
