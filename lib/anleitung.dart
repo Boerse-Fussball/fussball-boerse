@@ -89,6 +89,12 @@ const _secs = <_Sec>[
     'Auf Android bekommst du neue Meldungen aus der Glocke auch als Benachrichtigung aufs Handy, selbst wenn die App geschlossen ist. Beim ersten Anmelden fragt dein Handy, ob das erlaubt ist. Tippe auf „Zulassen“.',
     'Kommt nichts an? Öffne die Handy-Einstellungen, dann „Apps“, „Fußball-Börse“ und „Akku“ und stelle auf „Nicht eingeschränkt“. Prüfe auch, dass Benachrichtigungen für die App eingeschaltet sind.',
   ]),
+  _Sec('📰', 'Fußball-Ticker', [
+    'Auf der Startseite läuft unten ein Band mit aktuellen Schlagzeilen aus dem Sport. Tippe auf eine Meldung, um sie bei der Quelle zu lesen.',
+  ]),
+  _Sec('❓', 'Hilfe', [
+    'Oben auf der Startseite findest du den gelben Hilfe-Knopf. Dort steht diese Anleitung. Die ausführliche Version gibt es auch im Browser.',
+  ]),
   _Sec('👤', 'Profil', [
     'Im Reiter „Profil“ findest du Impressum, Datenschutz und kannst dein Konto löschen.',
   ]),
