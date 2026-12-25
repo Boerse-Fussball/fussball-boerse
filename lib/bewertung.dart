@@ -20,7 +20,7 @@ class _Stars extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
-          SizedBox(width: 110, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
+          SizedBox(width: 120, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
           for (var i = 1; i <= 5; i++)
             InkWell(
               onTap: () => onChanged(i),
@@ -50,6 +50,7 @@ class _RatingsState extends State<RatingsScreen> {
   late Future<_RatingsData> _future = _load();
   final Map<String, int> _p = {};
   final Map<String, int> _f = {};
+  final Map<String, int> _o = {};
   final Set<String> _busy = {};
 
   Future<_RatingsData> _load() async {
@@ -73,14 +74,14 @@ class _RatingsState extends State<RatingsScreen> {
 
   Future<void> _send(Map<String, dynamic> m) async {
     final key = '${m['request_id']}|${m['my_club']}';
-    final p = _p[key] ?? 0, f = _f[key] ?? 0;
-    if (p == 0 || f == 0) {
-      _msg('Bitte vergib bei beidem Sterne.');
+    final p = _p[key] ?? 0, f = _f[key] ?? 0, o = _o[key] ?? 0;
+    if (p == 0 || f == 0 || o == 0) {
+      _msg('Bitte vergib bei allen drei Punkten Sterne.');
       return;
     }
     setState(() => _busy.add(key));
     try {
-      await db.rpc('rate_match', params: {'p_request': m['request_id'], 'p_club': m['my_club'], 'p_punctual': p, 'p_fair': f});
+      await db.rpc('rate_match', params: {'p_request': m['request_id'], 'p_club': m['my_club'], 'p_punctual': p, 'p_fair': f, 'p_organized': o});
       if (!mounted) return;
       _msg('Danke für deine Bewertung!');
       setState(() {
@@ -101,7 +102,7 @@ class _RatingsState extends State<RatingsScreen> {
     if (n < 3) {
       line = n == 0 ? 'Noch keine Bewertung. Ab 3 Bewertungen siehst du hier euren Schnitt.' : '$n Bewertung(en). Ab 3 siehst du hier euren Schnitt.';
     } else {
-      line = 'Pünktlichkeit ${c['punctual']} · Fairness ${c['fair']} (von 5, $n Bewertungen)';
+      line = 'Pünktlichkeit ${c['punctual']} · Fairness ${c['fair']} · Organisation ${c['organized']} (von 5, $n Bewertungen)';
     }
     return AppCard(
       accent: seal ? AppColors.gold : null,
@@ -123,6 +124,7 @@ class _RatingsState extends State<RatingsScreen> {
         Text('Spiel am ${_datum('${m['match_date']}')} · für ${m['my_club_name']}', style: const TextStyle(color: AppColors.muted)),
         _Stars(label: 'Pünktlichkeit', value: _p[key] ?? 0, onChanged: (v) => setState(() => _p[key] = v)),
         _Stars(label: 'Fairness', value: _f[key] ?? 0, onChanged: (v) => setState(() => _f[key] = v)),
+        _Stars(label: 'Organisation', value: _o[key] ?? 0, onChanged: (v) => setState(() => _o[key] = v)),
         const SizedBox(height: 10),
         FilledButton(onPressed: busy ? null : () => _send(m), child: Text(busy ? 'Wird gesendet …' : 'Bewertung abschicken')),
       ]),
@@ -142,7 +144,7 @@ class _RatingsState extends State<RatingsScreen> {
               return ListView(padding: const EdgeInsets.all(16), children: const [InfoBox(title: 'Bitte anmelden', body: 'Melde dich im Profil an, um Spiele zu bewerten.')]);
             }
             return ListView(padding: const EdgeInsets.all(16), children: [
-              const Text('Nach einem vereinbarten Spiel bewertest du den Gegner mit Sternen. Gute Vereine bekommen ein Siegel auf ihrer Vereinsseite.'),
+              const Text('Nach einem vereinbarten Spiel bewertest du den Gegner mit Sternen für Pünktlichkeit, Fairness und Organisation (Platz, Schiedsrichter, Ablauf). Gute Vereine bekommen ein Siegel auf ihrer Vereinsseite.'),
               const SizedBox(height: 14),
               const Text('Noch zu bewerten', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
@@ -157,7 +159,7 @@ class _RatingsState extends State<RatingsScreen> {
                 for (final c in d.mine) _summary(c),
               ],
               const SizedBox(height: 8),
-              const Text('Bewertet wird nur Pünktlichkeit und Fairness, ohne Freitext. Den Schnitt siehst du ab 3 Bewertungen.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              const Text('Bewertet werden nur Pünktlichkeit, Fairness und Organisation, ohne Freitext. Den Schnitt siehst du ab 3 Bewertungen.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]);
           },
         ),

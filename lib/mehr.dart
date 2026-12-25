@@ -72,7 +72,7 @@ class MehrScreen extends StatelessWidget {
           _tile(context, Icons.scoreboard_outlined, 'Ergebnisse', 'Spielergebnisse aus der Region, von den Vereinen selbst eingetragen.', const ResultsScreen()),
           _tile(context, Icons.directions_car_outlined, 'Mitfahrbörse', 'Fahrgemeinschaften zu Auswärtsspielen anbieten oder suchen.', const RidesScreen()),
           _tile(context, Icons.person_search_outlined, 'Spieler finden', 'Spieler, die einen Verein suchen und ihr Profil freigegeben haben.', const PlayerSearchScreen()),
-          _tile(context, Icons.star_rate_rounded, 'Spiele bewerten', 'Pünktlichkeit und Fairness des Gegners nach dem Spiel bewerten. Gute Vereine bekommen ein Siegel.', const RatingsScreen()),
+          _tile(context, Icons.star_rate_rounded, 'Spiele bewerten', 'Pünktlichkeit, Fairness und Organisation des Gegners nach dem Spiel bewerten. Gute Vereine bekommen ein Siegel.', const RatingsScreen()),
           _tile(context, Icons.badge_outlined, 'Mein Spielerprofil', 'Position, bisherige Vereine und Verfügbarkeit, nur sichtbar wenn du es freigibst.', const MyPlayerProfileScreen()),
         ]),
       );
