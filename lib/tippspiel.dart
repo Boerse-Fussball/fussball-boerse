@@ -582,7 +582,7 @@ class _TippRoundState extends State<TippRoundScreen> {
                   accent: (r['pos'] as int) == 1 ? AppColors.gold : null,
                   child: Row(children: [
                     SizedBox(width: 40, child: Text(medals[r['pos'] as int] ?? '${r['pos']}.', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
-                    Expanded(child: Text('${r['nickname']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                    Expanded(child: Text('${r['nickname']}${(r['pos'] as int) == 1 && (r['points'] as int) > 0 ? ' 👑' : ''}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text('${r['points']} Punkte', style: const TextStyle(fontWeight: FontWeight.w800)),
                       Text('${r['exact']} exakt · ${r['tips']} Tipps', style: const TextStyle(fontSize: 12, color: AppColors.muted)),

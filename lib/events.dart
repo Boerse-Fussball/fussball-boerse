@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'spielplan.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
@@ -598,6 +599,14 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
                         )
                       : Chip(label: Text(t.name)),
               ]),
+            if (e.teams.length >= 2) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(sheetContext).push(MaterialPageRoute(builder: (_) => SpielplanScreen(title: e.title, teams: [for (final t in e.teams) t.name]))),
+                icon: const Icon(Icons.format_list_numbered),
+                label: const Text('Spielplan erzeugen (jeder gegen jeden)'),
+              ),
+            ],
             if (e.contact != null && e.contact!.isNotEmpty) ...[
               const SizedBox(height: 14),
               Container(

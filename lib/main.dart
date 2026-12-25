@@ -12,6 +12,7 @@ import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
 import 'anleitung.dart';
+import 'mehr.dart';
 import 'ticker.dart';
 import 'aushilfen.dart';
 import 'merkliste.dart';
@@ -270,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FutureBuilder<List<Offer>>(
           future: _future,
           builder: (context, snap) {
-            final children = <Widget>[_hero(), const SizedBox(height: 16), const TippEntryCard(), const SizedBox(height: 16), const AushilfenEntryCard(), const SizedBox(height: 16), _filters()];
+            final children = <Widget>[_hero(), const SizedBox(height: 16), const TippEntryCard(), const SizedBox(height: 16), const AushilfenEntryCard(), const SizedBox(height: 16), const MehrEntryCard(), const SizedBox(height: 16), const ClubOfMonthCard(), _filters()];
             if (snap.connectionState != ConnectionState.done) {
               children.add(const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())));
             } else if (snap.hasError) {

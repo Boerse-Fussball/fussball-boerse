@@ -54,6 +54,24 @@ const _secs = <_Sec>[
     'Eigene Tipprunden mit Freunden oder dem Verein.',
     'Es geht nur um Punkte und Ehre, nie um Geld oder Preise.',
   ]),
+  _Sec('📊', 'Spieltag und Ergebnisse', [
+    'Unter „Spieltag und mehr“ auf der Startseite tragen Vereine ihre Spielergebnisse ein.',
+    'Alle sehen die Ergebnisse aus der Region für die gewählte Sportart.',
+  ]),
+  _Sec('🚗', 'Mitfahrbörse', [
+    'Plätze für Auswärtsspiele anbieten oder eine Mitfahrt suchen.',
+    'Die Absprache läuft über den Chat. Bitte keine Privatadressen eintragen.',
+  ]),
+  _Sec('🧑‍🎓', 'Spielerprofil', [
+    'Lege ein Profil mit Position und bisherigen Vereinen an. Es ist nur sichtbar, wenn du es freigibst.',
+    'Unter „Spieler finden“ suchen Vereine nach Spielern. Unter 18 Jahren nur mit Zustimmung der Eltern.',
+  ]),
+  _Sec('🗓️', 'Turnier-Spielplan', [
+    'Bei einem Hallen-Event mit mindestens zwei angemeldeten Vereinen erzeugst du mit einem Tipp einen Spielplan „jeder gegen jeden“ mit Uhrzeiten.',
+  ]),
+  _Sec('🏆', 'Aktivste Vereine', [
+    'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
+  ]),
   _Sec('📋', 'Wechsel-Ratgeber', [
     'Fristen, Abmeldung und Vorlagen für den Vereinswechsel.',
   ]),

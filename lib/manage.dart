@@ -263,6 +263,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
   final _city = TextEditingController();
   final _postal = TextEditingController();
   final _website = TextEditingController();
+  final _training = TextEditingController();
   String? _state;
   String _sport = 'Fußball';
   String _originalName = '';
@@ -284,11 +285,16 @@ class _EditClubScreenState extends State<EditClubScreen> {
     _city.dispose();
     _postal.dispose();
     _website.dispose();
+    _training.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
     try {
+      try {
+        final t = await db.rpc('club_training_public', params: {'p_id': widget.clubId});
+        _training.text = t is String ? t : '';
+      } catch (_) {}
       final row = await db.from('clubs').select('id, name, association, federal_state, city, postal_code, website, sport, public_profile').eq('id', widget.clubId).single();
       _name.text = '${row['name']}';
       _association.text = row['association'] == null ? '' : '${row['association']}';
@@ -333,6 +339,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
         'new_sport': _sport,
       });
       await db.rpc('set_club_public', params: {'p_club': widget.clubId, 'p_public': _public});
+      await db.rpc('set_club_training', params: {'p_club': widget.clubId, 'p_info': _training.text.trim()});
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -368,6 +375,8 @@ class _EditClubScreenState extends State<EditClubScreen> {
                 TextField(controller: _postal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Postleitzahl (empfohlen für die Umkreissuche)', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
                 TextField(controller: _website, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Webseite (optional)', border: OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextField(controller: _training, maxLines: 3, maxLength: 400, decoration: const InputDecoration(labelText: 'Trainingszeiten und Infos (optional, erscheint auf der Vereinsseite)', border: OutlineInputBorder())),
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
