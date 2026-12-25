@@ -69,6 +69,10 @@ const _secs = <_Sec>[
   _Sec('🗓️', 'Turnier-Spielplan', [
     'Bei einem Hallen-Event mit mindestens zwei angemeldeten Vereinen erzeugst du mit einem Tipp einen Spielplan „jeder gegen jeden“ mit Uhrzeiten.',
   ]),
+  _Sec('⭐', 'Spiele bewerten', [
+    'Nach einem vereinbarten Spiel bewertest du den Gegner unter „Spieltag und mehr“ mit Sternen für Pünktlichkeit und Fairness. Das geht erst nach dem Spieltag und nur einmal je Spiel.',
+    'Ab drei Bewertungen siehst du den Schnitt. Vereine mit Schnitt 4,5 oder besser bekommen das Siegel „Verlässlicher Verein“ auf ihrer Vereinsseite.',
+  ]),
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
   ]),
