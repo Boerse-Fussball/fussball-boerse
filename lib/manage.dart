@@ -266,6 +266,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
   String? _state;
   String _sport = 'Fußball';
   String _originalName = '';
+  bool _public = true;
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -288,7 +289,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
 
   Future<void> _load() async {
     try {
-      final row = await db.from('clubs').select('id, name, association, federal_state, city, postal_code, website, sport').eq('id', widget.clubId).single();
+      final row = await db.from('clubs').select('id, name, association, federal_state, city, postal_code, website, sport, public_profile').eq('id', widget.clubId).single();
       _name.text = '${row['name']}';
       _association.text = row['association'] == null ? '' : '${row['association']}';
       _city.text = '${row['city']}';
@@ -297,6 +298,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
       _originalName = '${row['name']}';
       _state = '${row['federal_state']}';
       _sport = '${row['sport'] ?? 'Fußball'}';
+      _public = row['public_profile'] != false;
       if (mounted) setState(() => _loading = false);
     } catch (e) {
       if (mounted) {
@@ -330,6 +332,7 @@ class _EditClubScreenState extends State<EditClubScreen> {
         'new_website': _website.text.trim(),
         'new_sport': _sport,
       });
+      await db.rpc('set_club_public', params: {'p_club': widget.clubId, 'p_public': _public});
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -365,6 +368,14 @@ class _EditClubScreenState extends State<EditClubScreen> {
                 TextField(controller: _postal, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Postleitzahl (empfohlen für die Umkreissuche)', border: OutlineInputBorder())),
                 const SizedBox(height: 12),
                 TextField(controller: _website, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Webseite (optional)', border: OutlineInputBorder())),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Öffentliche Vereinsseite'),
+                  subtitle: const Text('Name, Ort, Sportart und offene Gesuche erscheinen auf einer Seite im Internet, die Google finden kann. Kontaktdaten werden nie gezeigt.'),
+                  value: _public,
+                  onChanged: (v) => setState(() => _public = v),
+                ),
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: const TextStyle(color: Color(0xFFE5534B)))),
                 const SizedBox(height: 16),
                 FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Wird gespeichert ...' : 'Änderungen speichern')),

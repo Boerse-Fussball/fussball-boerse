@@ -1,6 +1,8 @@
 name: Webseite und Web-App bauen
 
 on:
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       deploy:
@@ -52,12 +54,16 @@ jobs:
           cp -R build/web/* _site/app/
           touch _site/.nojekyll
 
+      - name: Vereinsseiten erzeugen
+        continue-on-error: true
+        run: python3 tool/gen_clubs.py _site
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    if: ${{ inputs.deploy }}
+    if: ${{ inputs.deploy || github.event_name == 'schedule' }}
     needs: build
     runs-on: ubuntu-latest
     environment:
