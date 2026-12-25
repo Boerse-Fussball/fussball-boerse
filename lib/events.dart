@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
 import 'config.dart';
+import 'share.dart';
 import 'geo.dart';
 import 'messages.dart';
 import 'models.dart';
@@ -575,6 +576,10 @@ class _HallEventsScreenState extends State<HallEventsScreen> {
               const SizedBox(height: 14),
               Text(e.description!, style: const TextStyle(height: 1.4)),
             ],
+            const SizedBox(height: 14),
+            ShareButtons(
+              text: '🏆 ${e.title} am ${e.date.day.toString().padLeft(2, '0')}.${e.date.month.toString().padLeft(2, '0')}.${e.date.year}${e.start.isEmpty ? '' : ' ab ${e.start} Uhr'} in ${e.city} (${e.state}). Veranstalter: ${e.clubName}.\n\nAlle Hallen-Events und Anmeldung, kostenlos in der Fußball-Börse: $siteUrl',
+            ),
             const SizedBox(height: 14),
             Text('Angemeldete Vereine (${e.teams.length}/${e.slots})', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
             const SizedBox(height: 6),

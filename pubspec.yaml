@@ -1,7 +1,7 @@
 name: fussball_boerse_deutschland
 description: Bundesweite Plattform zur Vermittlung von Fußball-Testspielen und Ersatzgegnern.
 publish_to: 'none'
-version: 0.15.0+24
+version: 0.16.0+25
 
 environment:
   sdk: '>=3.6.0 <4.0.0'
@@ -12,6 +12,7 @@ dependencies:
   supabase_flutter: ^2.8.0
   shared_preferences: ^2.3.0
   image_picker: ^1.1.2
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:

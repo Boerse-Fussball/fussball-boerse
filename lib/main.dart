@@ -11,6 +11,7 @@ import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
+import 'share.dart';
 import 'sports.dart';
 import 'stats.dart';
 import 'pitches.dart';
@@ -410,6 +411,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ]),
             if (o.notes.isNotEmpty) ...[const SizedBox(height: 14), Text(o.notes, style: const TextStyle(height: 1.4))],
             const SizedBox(height: 20),
+            ShareButtons(
+              text: '📣 ${o.kindLabel}: ${o.club}${o.team.isEmpty ? '' : ' (${o.team})'} am ${o.date} in ${o.city}.\n\nAlle Gesuche, kostenlos in der Fußball-Börse: ${regionUrl(o.state, football: o.sport == 'Fußball')}',
+            ),
+            const SizedBox(height: 10),
             if (mine)
               Row(children: [
                 Expanded(
