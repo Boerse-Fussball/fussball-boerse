@@ -11,6 +11,7 @@ import 'manage.dart';
 import 'messages.dart';
 import 'models.dart';
 import 'events.dart';
+import 'mitteilungen.dart';
 import 'share.dart';
 import 'sports.dart';
 import 'stats.dart';
@@ -200,6 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
         appBar: AppBar(
           titleSpacing: 0,
           title: const SportHeader(),
+          actions: const [NotificationBell()],
         ),
         body: _swipeSports(_sceneSync(IndexedStack(index: _tab, children: [
           ValueListenableBuilder<String>(valueListenable: sportNotifier, builder: (_, __, ___) => _homeView()),
@@ -442,6 +444,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ])
             else ...[
+              if (o.rawKind != 'reschedule_contact') ...[
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    requestMatch(context, o);
+                  },
+                  icon: const Icon(Icons.handshake_outlined),
+                  label: const Text('Spiel anfragen'),
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
