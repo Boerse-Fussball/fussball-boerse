@@ -18,6 +18,13 @@ function close(){ov.style.display='none';btn.style.top='12px';document.documentE
 btn.addEventListener('click',open);x.addEventListener('click',close);
 ov.addEventListener('click',function(e){if(e.target===ov)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-function start(){document.body.appendChild(btn);document.body.appendChild(ov);setTimeout(function(){btn.style.top='12px';},900);}
+var tip=el('div','position:fixed;left:50%;top:-90px;transform:translateX(-50%);z-index:9998;background:#0b1020;color:#f2f1ec;border:1.5px solid '+gold+';border-radius:14px;padding:9px 14px;font:14px/1.35 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.5);max-width:86vw;text-align:center;transition:top .6s ease,opacity .5s ease;cursor:pointer','\uD83D\uDC46 Hier findest du die komplette Anleitung mit allen Funktionen.');
+function hideTip(){tip.style.opacity='0';tip.style.pointerEvents='none';}
+tip.addEventListener('click',function(){hideTip();open();});
+btn.addEventListener('click',hideTip);
+function start(){document.body.appendChild(btn);document.body.appendChild(ov);document.body.appendChild(tip);
+setTimeout(function(){btn.style.top='12px';},900);
+var seen=false;try{seen=sessionStorage.getItem('hilfeTip')==='1';}catch(e){}
+if(!seen){setTimeout(function(){tip.style.top='62px';},1700);setTimeout(hideTip,9000);try{sessionStorage.setItem('hilfeTip','1');}catch(e){}}}
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
