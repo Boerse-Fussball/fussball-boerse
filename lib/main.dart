@@ -13,6 +13,7 @@ import 'models.dart';
 import 'events.dart';
 import 'anleitung.dart';
 import 'push.dart';
+import 'saison.dart';
 import 'mehr.dart';
 import 'ticker.dart';
 import 'aushilfen.dart';
@@ -59,6 +60,7 @@ class FussballBoerseApp extends StatelessWidget {
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
               ),
+              const Positioned.fill(child: SaisonOverlay()),
             ]),
           ),
           home: const HomeScreen(),

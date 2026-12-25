@@ -95,6 +95,9 @@ const _secs = <_Sec>[
   _Sec('❓', 'Hilfe', [
     'Oben auf der Startseite findest du den gelben Hilfe-Knopf. Dort steht diese Anleitung. Die ausführliche Version gibt es auch im Browser.',
   ]),
+  _Sec('🎄', 'Jahreszeiten', [
+    'Am Rand der App fallen je nach Jahreszeit kleine Schneeflocken, Blüten oder Blätter. Das ist nur Dekoration, du kannst alles ganz normal bedienen. Wenn bei dir „Animationen entfernen“ eingeschaltet ist, bleibt die App ruhig.',
+  ]),
   _Sec('👤', 'Profil', [
     'Im Reiter „Profil“ findest du Impressum, Datenschutz und kannst dein Konto löschen.',
   ]),
