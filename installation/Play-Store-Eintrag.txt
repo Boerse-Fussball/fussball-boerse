@@ -1,0 +1,42 @@
+PLAY-STORE-EINTRAG: Fußball-Börse Deutschland
+=============================================
+
+Kurzer Name:        Fußball-Börse
+Kategorie:          Sport
+Preis:              Kostenlos, keine Käufe in der App, keine Werbung
+Kontakt-E-Mail:     foresti@web.de
+Datenschutzerklärung (Adresse): https://boerse-fussball.github.io/fussball-boerse/datenschutz.html
+Webseite:           https://boerse-fussball.github.io/fussball-boerse/
+
+KURZBESCHREIBUNG (max. 80 Zeichen)
+Gegner, Plätze, Transfers und Tippspiel für Vereine. Kostenlos.
+
+LANGE BESCHREIBUNG
+Die Fußball-Börse Deutschland bringt Vereine zusammen: kostenlos, für 20 Sportarten und ohne Bezahlfunktion.
+
+• Spielgesuche: Gegner für Testspiele finden, Spiele anbieten oder verlegen, mit Suche im Umkreis.
+• Spiel anfragen: mit einem Tipp anfragen, zusagen oder ablehnen, danach ab in den Kalender.
+• Transfers: Spieler und Trainer suchen einen Verein, Vereine suchen Spieler und Trainer.
+• Verein anlegen: Mannschaften pflegen, eigene öffentliche Vereinsseite.
+• Platzbörse: Plätze anbieten oder mieten, mit Belegungskalender.
+• Hallen-Events: Turniere und Hallen-Testspiele verabreden.
+• Aushilfen: Schiedsrichter, Helfer und Spieler für ein Spiel finden.
+• Tippspiel: 1. und 2. Bundesliga, eigene Tipprunden. Nur Punkte und Ehre, nie Geld.
+• Wechsel-Ratgeber: Fristen, Abmeldung und Vorlagen.
+• Chat: direkt mit anderen Vereinen schreiben.
+
+Fußball, Handball, Basketball, Volleyball, Tennis, Eishockey und viele weitere Sportarten.
+
+ANGABEN ZUM DATENSCHUTZ (Formular "Datensicherheit")
+- Gesammelte Daten: E-Mail-Adresse (Konto), Name/Profil, Nachrichten (Chat), Standort-Angabe nur als Postleitzahl, Inhalte der Nutzer (Gesuche, Bilder).
+- Zweck: App-Funktionen und Kontoverwaltung. Keine Werbung, kein Verkauf, keine Weitergabe an Dritte zu Werbezwecken.
+- Daten werden verschlüsselt übertragen (HTTPS).
+- Nutzer können ihr Konto und ihre Daten in der App löschen (Profil, Konto löschen).
+- Zielgruppe: Erwachsene und Vereine, nicht für Kinder unter 13 gedacht.
+- Inhalte der Nutzer: Meldefunktion und Blockieren vorhanden.
+- Glücksspiel: Nein (Tippspiel nur mit Punkten, ohne Geld oder Preise).
+
+GRAFIKEN, die du noch brauchst
+- App-Symbol 512x512 (liegt im Projekt)
+- Feature-Grafik 1024x500
+- mindestens 2 Bildschirmfotos vom Handy
