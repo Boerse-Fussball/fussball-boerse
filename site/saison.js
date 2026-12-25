@@ -65,31 +65,31 @@
       }
       box.appendChild(g);
     }
-    var n = narrow ? 1 : 1.4;
+    var n = narrow ? 1 : 1.3;
+    function sun() {
+      var a = document.createElement('div');
+      a.style.cssText = 'position:absolute;right:-110px;top:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,90,.55) 0%,rgba(255,200,70,.22) 42%,rgba(255,200,70,0) 72%)' + (reduce ? '' : ';animation:ssun 9s ease-in-out infinite');
+      box.appendChild(a);
+      var r = document.createElement('div');
+      r.style.cssText = 'position:absolute;right:0;top:0;width:460px;height:460px;background:repeating-conic-gradient(from 180deg at 100% 0,rgba(255,235,150,.12) 0 5deg,rgba(255,235,150,0) 5deg 15deg);-webkit-mask-image:radial-gradient(circle at 100% 0,#000 0,rgba(0,0,0,0) 70%);mask-image:radial-gradient(circle at 100% 0,#000 0,rgba(0,0,0,0) 70%)';
+      box.appendChild(r);
+    }
+    var kf = document.createElement('style');
+    kf.textContent = '.sz{animation-name:szfall}@keyframes szfall{0%{transform:translate3d(0,-3vh,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--dx),38vh,0);opacity:0}}@keyframes ssun{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}.sc.still{animation:none}';
+    document.head.appendChild(kf);
     if (s === 'weihnachten') {
-      parts(['❄\uFE0E'], Math.round(13 * n), 10, 22, 9, 17, '', '#e8f6ff');
-      garland();
-      corner('🎅', 44, 'right:10px;bottom:64px');
-      corner('🎄', 44, 'left:10px;bottom:110px');
+      corner('🎅', 34, 'right:10px;bottom:64px', ';animation:none');
+      corner('🎄', 30, 'left:10px;bottom:110px', ';animation:none');
     } else if (s === 'winter') {
-      parts(['❄\uFE0E'], Math.round(14 * n), 8, 20, 9, 18, '', '#e8f6ff');
-      corner('⛄', 40, 'right:10px;bottom:64px');
+      parts(['\u2744\uFE0E'], Math.round(8 * n), 7, 12, 10, 18, 'sz', '#e8f6ff');
     } else if (s === 'fruehling') {
-      parts(['🌸', '🌼', '🌸'], Math.round(11 * n), 14, 24, 11, 20);
-      corner('🌷', 38, 'left:10px;bottom:110px');
-      corner('🐝', 28, 'right:14px;bottom:70px');
+      parts(['🌸', '🌼', '🌸'], Math.round(5 * n), 10, 15, 12, 20);
     } else if (s === 'sommer') {
-      parts(['🦋', '✨', '🦋'], Math.round(6 * n), 18, 26, 18, 30, 'sr');
-      corner('☀️', 54, 'right:12px;top:10px;animation:sspin 60s linear infinite');
-      corner('🌻', 40, 'left:10px;bottom:110px');
+      sun();
     } else if (s === 'herbst') {
-      parts(['🍂', '🍁', '🍂', '🍃'], Math.round(12 * n), 16, 30, 10, 19);
-      corner('🍄', 36, 'left:10px;bottom:110px');
-      corner('🌰', 28, 'right:14px;bottom:70px');
+      parts(['🍂', '🍁', '🍂', '🍃'], Math.round(8 * n), 9, 14, 11, 19);
     } else if (s === 'silvester') {
-      parts(['🎉', '✨', '🎊', '✨'], Math.round(13 * n), 14, 24, 7, 13);
-      corner('🎆', 48, 'left:10px;bottom:110px');
-      corner('🥂', 40, 'right:10px;bottom:64px');
+      parts(['🎉', '✨', '🎊', '✨'], Math.round(7 * n), 12, 18, 8, 14);
     }
   } catch (e) {}
 })();
