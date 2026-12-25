@@ -73,6 +73,10 @@ const _secs = <_Sec>[
     'Nach einem vereinbarten Spiel bewertest du den Gegner unter „Spieltag und mehr“ mit Sternen für Pünktlichkeit, Fairness und Organisation (Platz, Schiedsrichter, Ablauf). Das geht erst nach dem Spieltag und nur einmal je Spiel.',
     'Ab drei Bewertungen siehst du den Schnitt. Vereine mit Schnitt 4,5 oder besser in allen drei Punkten bekommen das Siegel „Verlässlicher Verein“ auf ihrer Vereinsseite.',
   ]),
+  _Sec('🎖️', 'Meine Erfolge', [
+    'Unter „Spieltag und mehr“ → „Meine Erfolge“ siehst du deine Stufe (Neuling, Stammspieler, Kapitän, Vereinslegende, Ehrenmitglied) und deine Abzeichen. Punkte gibt es für echte Aktionen: Profil anlegen, Testspiele bestätigen, Spiele bewerten, tippen, Fahrten, Aushilfen, Hallen und Plätze einstellen und für lange Mitgliedschaft.',
+    'Es gibt nur Ehre, keine Preise und kein Geld. Nur du siehst deine Erfolge.',
+  ]),
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
   ]),
@@ -96,7 +100,7 @@ const _secs = <_Sec>[
     'Oben auf der Startseite findest du den gelben Hilfe-Knopf. Dort steht diese Anleitung. Die ausführliche Version gibt es auch im Browser.',
   ]),
   _Sec('🎄', 'Jahreszeiten', [
-    'Am Rand der App fallen je nach Jahreszeit kleine Schneeflocken, Blüten oder Blätter. Das ist nur Dekoration, du kannst alles ganz normal bedienen. Wenn bei dir „Animationen entfernen“ eingeschaltet ist, bleibt die App ruhig.',
+    'Je nach Jahreszeit gibt es eine kleine Dekoration: leichter Schnee im Winter, Sonnenschein im Sommer, kleine Blätter im Herbst und zu Weihnachten eine kleine Deko in den Ecken. Du kannst alles ganz normal bedienen. Wenn bei dir „Animationen entfernen“ eingeschaltet ist, bleibt die App ruhig.',
   ]),
   _Sec('👤', 'Profil', [
     'Im Reiter „Profil“ findest du Impressum, Datenschutz und kannst dein Konto löschen.',
