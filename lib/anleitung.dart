@@ -81,6 +81,10 @@ const _secs = <_Sec>[
   _Sec('📣', 'Teilen und Plakat', [
     'Gesuche kannst du teilen und als Plakat mit QR-Code ausgeben.',
   ]),
+  _Sec('🔔', 'Benachrichtigungen aufs Handy', [
+    'Auf Android bekommst du neue Meldungen aus der Glocke auch als Benachrichtigung aufs Handy, selbst wenn die App geschlossen ist. Beim ersten Anmelden fragt dein Handy, ob das erlaubt ist. Tippe auf „Zulassen“.',
+    'Kommt nichts an? Öffne die Handy-Einstellungen, dann „Apps“, „Fußball-Börse“ und „Akku“ und stelle auf „Nicht eingeschränkt“. Prüfe auch, dass Benachrichtigungen für die App eingeschaltet sind.',
+  ]),
   _Sec('👤', 'Profil', [
     'Im Reiter „Profil“ findest du Impressum, Datenschutz und kannst dein Konto löschen.',
   ]),

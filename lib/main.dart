@@ -205,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    HelpButton.hinweisEinmal(context);
     return _scaffold(context);
   }
 
