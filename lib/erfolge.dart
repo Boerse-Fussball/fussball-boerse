@@ -104,7 +104,7 @@ class _AchievementsState extends State<AchievementsScreen> {
           ),
         ),
       const SizedBox(height: 8),
-      const InfoBox('So sammelst du Punkte: Profil anlegen, Testspiele bestätigen, Spiele bewerten, tippen, Fahrten, Aushilfen, Hallen und Plätze einstellen und lange dabei sein. Es gibt nur Ehre, keine Preise und kein Geld. Nur du siehst deine Erfolge.'),
+      const InfoBox(title: 'So sammelst du Punkte', body: 'Du bekommst Punkte für: Profil anlegen, Testspiele bestätigen, Spiele bewerten, tippen, Fahrten, Aushilfen, Hallen und Plätze einstellen und lange dabei sein. Es gibt nur Ehre, keine Preise und kein Geld. Nur du siehst deine Erfolge.'),
     ]);
   }
 }
