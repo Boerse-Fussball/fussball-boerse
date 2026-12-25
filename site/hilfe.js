@@ -34,6 +34,6 @@ function close(){ov.style.display='none';btn.style.top='12px';}
 btn.addEventListener('click',open);x.addEventListener('click',close);
 ov.addEventListener('click',function(e){if(e.target===ov)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-function start(){document.body.appendChild(btn);document.body.appendChild(ov);setTimeout(function(){btn.style.top='12px';},1500);}
+function start(){document.body.appendChild(btn);document.body.appendChild(ov);setTimeout(function(){btn.style.top='12px';},900);setTimeout(function(){if(btn.style.top!=='12px'&&ov.style.display!=='flex')btn.style.top='12px';},2500);}
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
