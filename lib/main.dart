@@ -14,6 +14,7 @@ import 'events.dart';
 import 'share.dart';
 import 'sports.dart';
 import 'stats.dart';
+import 'tippspiel.dart';
 import 'pitches.dart';
 import 'theme.dart';
 import 'transfers.dart';
@@ -255,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FutureBuilder<List<Offer>>(
           future: _future,
           builder: (context, snap) {
-            final children = <Widget>[_hero(), const SizedBox(height: 16), _filters()];
+            final children = <Widget>[_hero(), const SizedBox(height: 16), const TippEntryCard(), const SizedBox(height: 16), _filters()];
             if (snap.connectionState != ConnectionState.done) {
               children.add(const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())));
             } else if (snap.hasError) {
