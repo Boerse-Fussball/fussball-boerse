@@ -23,7 +23,7 @@ int _points(int g1, int g2, int r1, int r2) {
 }
 
 Future<List<String>?> _ask(BuildContext context, String title, List<List<String>> fields, String ok) {
-  final ctrls = [for (final _ in fields) TextEditingController()];
+  final ctrls = [for (final f in fields) TextEditingController(text: f.length > 2 ? f[2] : '')];
   return showDialog<List<String>>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -91,8 +91,14 @@ class _TippHubState extends State<TippHubScreen> {
   void _msg(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
   Future<void> _create() async {
+    var suggestion = '';
+    try {
+      final cl = await db.from('club_memberships').select('clubs(name)').eq('user_id', db.auth.currentUser!.id).limit(1);
+      if ((cl as List).isNotEmpty) suggestion = '${(cl.first['clubs'] as Map)['name']} Tippspiel';
+    } catch (_) {}
+    if (!mounted) return;
     final v = await _ask(context, 'Tipprunde anlegen', [
-      ['Name der Runde', 'z. B. Tippspiel unseres Vereins'],
+      ['Name der Runde', 'z. B. Tippspiel unseres Vereins', suggestion],
       ['Dein Spitzname', 'z. B. Waldi'],
     ], 'Anlegen');
     if (v == null || !mounted) return;
@@ -146,7 +152,7 @@ class _TippHubState extends State<TippHubScreen> {
             return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
               const InfoBox(
                 title: 'So funktioniert es',
-                body: 'Lege eine Tipprunde an und gib den Einladungscode an deinen Verein oder Freunde weiter. Tippe bis zum Anpfiff. Für ein exaktes Ergebnis gibt es 3 Punkte, für die richtige Tordifferenz 2 und für den richtigen Sieger oder ein Unentschieden 1. Es geht nur um Punkte und Ehre, nicht um Geld oder Preise. Ergebnisse: OpenLigaDB.',
+                body: 'Lege eine Tipprunde für deinen Verein oder deine Freunde an (der Name ist mit deinem Verein vorbelegt) und gib den Einladungscode an deinen Verein oder Freunde weiter. Tippe bis zum Anpfiff. Für ein exaktes Ergebnis gibt es 3 Punkte, für die richtige Tordifferenz 2 und für den richtigen Sieger oder ein Unentschieden 1. Es geht nur um Punkte und Ehre, nicht um Geld oder Preise. Ergebnisse: OpenLigaDB.',
               ),
               const SizedBox(height: 12),
               Row(children: [
@@ -202,6 +208,7 @@ class _TippRoundState extends State<TippRoundScreen> {
   bool _failed = false;
   bool _wholeSeason = true;
   Future<_DayData>? _dayFuture;
+  Future<_DayData>? _customFuture;
   Future<List<Map<String, dynamic>>>? _rankFuture;
   final Map<int, TextEditingController> _c1 = {};
   final Map<int, TextEditingController> _c2 = {};
@@ -239,6 +246,7 @@ class _TippRoundState extends State<TippRoundScreen> {
       setState(() {
         _ready = true;
         _dayFuture = _loadDay();
+        _customFuture = _loadCustom();
         _rankFuture = _loadRank();
       });
     } catch (_) {
@@ -246,8 +254,13 @@ class _TippRoundState extends State<TippRoundScreen> {
     }
   }
 
-  Future<_DayData> _loadDay() async {
-    final ms = await db.from('tip_matches').select().eq('season', _season).eq('matchday', _day).order('kickoff');
+  Future<_DayData> _loadDay() => _loadMatches(false);
+  Future<_DayData> _loadCustom() => _loadMatches(true);
+
+  Future<_DayData> _loadMatches(bool custom) async {
+    final ms = custom
+        ? await db.from('tip_matches').select().eq('round_id', _rid).order('kickoff')
+        : await db.from('tip_matches').select().eq('season', _season).eq('matchday', _day).isFilter('round_id', null).order('kickoff');
     final matches = List<Map<String, dynamic>>.from(ms as List);
     final ids = [for (final m in matches) m['id'] as int];
     final ps = ids.isEmpty ? <dynamic>[] : await db.from('tip_picks').select('user_id, match_id, g1, g2').eq('round_id', _rid).inFilter('match_id', ids);
@@ -306,10 +319,70 @@ class _TippRoundState extends State<TippRoundScreen> {
       _msg('${rows.length} ${rows.length == 1 ? 'Tipp' : 'Tipps'} gespeichert.');
       setState(() {
         _dayFuture = _loadDay();
+        _customFuture = _loadCustom();
         _rankFuture = _loadRank();
       });
     } catch (e) {
       _msg(_err(e));
+    }
+  }
+
+  bool get _isOwner => '${widget.round['owner']}' == _uid;
+
+  void _refreshCustom() => setState(() {
+        _customFuture = _loadCustom();
+        _rankFuture = _loadRank();
+      });
+
+  Future<void> _addMatch() async {
+    final v = await _ask(context, 'Spiel hinzufügen', [
+      ['Heimmannschaft', 'z. B. SG Crostwitz'],
+      ['Gastmannschaft', 'z. B. SV Beispiel'],
+    ], 'Weiter');
+    if (v == null || !mounted) return;
+    if (v[0].isEmpty || v[1].isEmpty || v[0].length > 40 || v[1].length > 40) {
+      _msg('Bitte beide Mannschaften mit höchstens 40 Zeichen eingeben.');
+      return;
+    }
+    final day = await showDatePicker(context: context, initialDate: DateTime.now().add(const Duration(days: 1)), firstDate: DateTime.now().subtract(const Duration(days: 1)), lastDate: DateTime.now().add(const Duration(days: 365)));
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 15, minute: 0));
+    if (time == null || !mounted) return;
+    final at = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+    try {
+      await db.from('tip_matches').insert({'round_id': _rid, 'season': 0, 'matchday': 0, 'kickoff': at.toUtc().toIso8601String(), 'team1': v[0], 'team2': v[1]});
+      if (mounted) _refreshCustom();
+    } catch (e) {
+      if (mounted) _msg(_err(e));
+    }
+  }
+
+  Future<void> _enterResult(Map<String, dynamic> m) async {
+    final v = await _ask(context, '${m['team1']} gegen ${m['team2']}', [
+      ['Tore ${m['team1']}', '0', m['goals1'] == null ? '' : '${m['goals1']}'],
+      ['Tore ${m['team2']}', '0', m['goals2'] == null ? '' : '${m['goals2']}'],
+    ], 'Ergebnis speichern');
+    if (v == null || !mounted) return;
+    final a = int.tryParse(v[0]);
+    final b = int.tryParse(v[1]);
+    if (a == null || b == null || a < 0 || b < 0 || a > 99 || b > 99) {
+      _msg('Bitte zwei Zahlen eintragen.');
+      return;
+    }
+    try {
+      await db.from('tip_matches').update({'goals1': a, 'goals2': b, 'finished': true}).eq('id', m['id'] as int);
+      if (mounted) _refreshCustom();
+    } catch (e) {
+      if (mounted) _msg(_err(e));
+    }
+  }
+
+  Future<void> _deleteMatch(Map<String, dynamic> m) async {
+    try {
+      await db.from('tip_matches').delete().eq('id', m['id'] as int);
+      if (mounted) _refreshCustom();
+    } catch (e) {
+      if (mounted) _msg(_err(e));
     }
   }
 
@@ -358,7 +431,7 @@ class _TippRoundState extends State<TippRoundScreen> {
         ),
       );
 
-  Widget _match(Map<String, dynamic> m, _DayData d) {
+  Widget _match(Map<String, dynamic> m, _DayData d, {bool custom = false}) {
     final id = m['id'] as int;
     final started = !DateTime.parse('${m['kickoff']}').isAfter(DateTime.now());
     final finished = m['finished'] == true;
@@ -389,6 +462,11 @@ class _TippRoundState extends State<TippRoundScreen> {
             Expanded(child: Text('${m['team2']}', style: const TextStyle(fontWeight: FontWeight.w700))),
           ]),
           if (status != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(status, style: TextStyle(color: accent(context), fontWeight: FontWeight.w600, fontSize: 13))),
+          if (custom && _isOwner)
+            Row(children: [
+              if (started) TextButton(onPressed: () => _enterResult(m), child: Text(finished ? 'Ergebnis ändern' : 'Ergebnis eintragen')),
+              TextButton(onPressed: () => _deleteMatch(m), child: const Text('Löschen')),
+            ]),
           if (started && others.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -418,6 +496,34 @@ class _TippRoundState extends State<TippRoundScreen> {
             FilledButton.icon(onPressed: () => _save(snap.data!), icon: const Icon(Icons.check), label: const Text('Tipps speichern')),
             const SizedBox(height: 8),
             const Text('Tippen ist bis zum Anpfiff möglich. Die Tipps der anderen siehst du erst, wenn das Spiel begonnen hat.', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          ],
+        ]);
+      },
+    );
+  }
+
+  Widget _customTab() {
+    if (!_ready || _customFuture == null) return const Center(child: CircularProgressIndicator());
+    return FutureBuilder<_DayData>(
+      future: _customFuture,
+      builder: (context, snap) {
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
+          const InfoBox(
+            title: 'Eigene Spiele',
+            body: 'Hier trägt der Gründer der Runde eigene Spiele ein, zum Beispiel aus eurer Liga. Nach dem Spiel trägt er auch das Ergebnis ein. Die Punkte zählen für die Gesamtwertung der Runde.',
+          ),
+          const SizedBox(height: 10),
+          if (_isOwner) FilledButton.icon(onPressed: _addMatch, icon: const Icon(Icons.add), label: const Text('Spiel hinzufügen')),
+          const SizedBox(height: 10),
+          if (snap.connectionState != ConnectionState.done)
+            const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+          else if (snap.hasError)
+            InfoBox(title: 'Laden nicht möglich', body: friendlyError(snap.error!))
+          else if (snap.data!.matches.isEmpty)
+            const InfoBox(title: 'Noch keine Spiele', body: 'Es sind noch keine eigenen Spiele eingetragen.')
+          else ...[
+            for (final m in snap.data!.matches) _match(m, snap.data!, custom: true),
+            FilledButton.icon(onPressed: () => _save(snap.data!), icon: const Icon(Icons.check), label: const Text('Tipps speichern')),
           ],
         ]);
       },
@@ -478,7 +584,7 @@ class _TippRoundState extends State<TippRoundScreen> {
     final code = '${widget.round['invite_code']}';
     final name = '${widget.round['name']}';
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(name),
@@ -488,7 +594,7 @@ class _TippRoundState extends State<TippRoundScreen> {
               itemBuilder: (_) => [PopupMenuItem(value: 'leave', child: Text('${widget.round['owner']}' == _uid ? 'Tipprunde löschen' : 'Tipprunde verlassen'))],
             ),
           ],
-          bottom: const TabBar(tabs: [Tab(text: 'Tippen'), Tab(text: 'Rangliste')]),
+          bottom: const TabBar(tabs: [Tab(text: 'Bundesliga'), Tab(text: 'Eigene Spiele'), Tab(text: 'Rangliste')]),
         ),
         body: Column(children: [
           Padding(
@@ -502,7 +608,7 @@ class _TippRoundState extends State<TippRoundScreen> {
               ],
             ),
           ),
-          Expanded(child: TabBarView(children: [_tipTab(), _rankTab()])),
+          Expanded(child: TabBarView(children: [_tipTab(), _customTab(), _rankTab()])),
         ]),
       ),
     );

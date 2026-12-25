@@ -81,10 +81,10 @@ class _TransferTabState extends State<TransferTab> {
 
   void _reload() => setState(() => _future = _load());
 
-  List<String> _posOptions() => _kind == 'Trainer suchen Verein' ? coachRoles : positionsFor(sportNotifier.value);
+  List<String> _posOptions() => (_kind == 'Trainer suchen Verein' || _kind == 'Vereine suchen Trainer') ? coachRoles : positionsFor(sportNotifier.value);
 
   bool _matches(Transfer t) {
-    final kindOk = _kind == 'Alle' || (_kind == 'Spieler suchen Verein' && t.isPlayer) || (_kind == 'Trainer suchen Verein' && t.isCoach) || (_kind == 'Vereine suchen Spieler' && t.isClub);
+    final kindOk = _kind == 'Alle' || (_kind == 'Spieler suchen Verein' && t.isPlayer) || (_kind == 'Trainer suchen Verein' && t.isCoach) || (_kind == 'Vereine suchen Spieler' && t.isClub && !t.isClubCoach) || (_kind == 'Vereine suchen Trainer' && t.isClubCoach);
     final posOk = _position == 'Alle' || t.position == _position;
     return kindOk && posOk && sportMatches(t.sport);
   }
@@ -167,7 +167,7 @@ class _TransferTabState extends State<TransferTab> {
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 8, runSpacing: 4, children: [
-                    for (final k in ['Alle', 'Spieler suchen Verein', 'Trainer suchen Verein', 'Vereine suchen Spieler']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() {
+                    for (final k in ['Alle', 'Spieler suchen Verein', 'Trainer suchen Verein', 'Vereine suchen Spieler', 'Vereine suchen Trainer']) ChoiceChip(label: Text(k), selected: _kind == k, onSelected: (_) => setState(() {
                           _kind = k;
                           _position = 'Alle';
                         })),
@@ -348,6 +348,8 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
   List<Map<String, String>> _clubs = <Map<String, String>>[];
   late bool _isPlayer = widget.existing == null ? true : !widget.existing!.isClub;
   late bool _coach = widget.existing?.isCoach ?? false;
+  late bool _clubCoach = widget.existing?.isClubCoach ?? false;
+  bool get _roleMode => _isPlayer ? _coach : _clubCoach;
   String? _clubLabel;
   late String? _position = widget.existing?.position;
   late String _sport = widget.existing?.sport ?? defaultSport();
@@ -444,7 +446,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
       if (widget.existing == null) {
         final row = await db.from('transfer_posts').insert({
           ...data,
-          'kind': _isPlayer ? (_coach ? 'coach_seeks_club' : 'player_seeks_club') : 'club_seeks_player',
+          'kind': _isPlayer ? (_coach ? 'coach_seeks_club' : 'player_seeks_club') : (_clubCoach ? 'club_seeks_coach' : 'club_seeks_player'),
           'club_id': _isPlayer ? null : clubId,
           'created_by': user.id,
         }).select('id').single();
@@ -481,7 +483,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
           future: _clubsFuture,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-            final posOptions = (_isPlayer && _coach) ? coachRoles : positionsFor(_effSport);
+            final posOptions = _roleMode ? coachRoles : positionsFor(_effSport);
             if (_position != null && !posOptions.contains(_position)) _position = null;
             return ListView(padding: const EdgeInsets.all(16), children: [
               if (widget.existing == null) ...[
@@ -500,7 +502,14 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                             _isPlayer = true;
                             _coach = true;
                           })),
-                  if (_clubs.isNotEmpty) ChoiceChip(label: const Text('Wir suchen einen Spieler'), selected: !_isPlayer, onSelected: (_) => setState(() => _isPlayer = false)),
+                  if (_clubs.isNotEmpty) ChoiceChip(label: const Text('Wir suchen einen Spieler'), selected: !_isPlayer && !_clubCoach, onSelected: (_) => setState(() {
+                        _isPlayer = false;
+                        _clubCoach = false;
+                      })),
+                  if (_clubs.isNotEmpty) ChoiceChip(label: const Text('Wir suchen einen Trainer'), selected: !_isPlayer && _clubCoach, onSelected: (_) => setState(() {
+                        _isPlayer = false;
+                        _clubCoach = true;
+                      })),
                 ]),
                 const SizedBox(height: 14),
               ],
@@ -515,11 +524,11 @@ class _CreateTransferScreenState extends State<CreateTransferScreen> {
                 const SizedBox(height: 12),
               ] else
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: InfoPill(sportIcon(_effSport), 'Sportart: $_effSport (vom Verein)')),
-              PickerField(label: (_isPlayer && _coach) ? 'Rolle *' : 'Position *', value: _position, options: posOptions, onSelected: (v) => setState(() => _position = v)),
+              PickerField(label: _roleMode ? 'Rolle *' : 'Position *', value: _position, options: posOptions, onSelected: (v) => setState(() => _position = v)),
               const SizedBox(height: 12),
-              PickerField(label: (_isPlayer && _coach) ? 'Altersgruppe, die du trainieren möchtest *' : 'Altersgruppe *', value: _ageGroup, options: ageGroups, onSelected: (v) => setState(() => _ageGroup = v)),
+              PickerField(label: _roleMode ? (_isPlayer ? 'Altersgruppe, die du trainieren möchtest *' : 'Altersgruppe der Mannschaft *') : 'Altersgruppe *', value: _ageGroup, options: ageGroups, onSelected: (v) => setState(() => _ageGroup = v)),
               const SizedBox(height: 12),
-              TextField(controller: _level, decoration: InputDecoration(labelText: (_isPlayer && _coach) ? 'Trainerlizenz oder Erfahrung (optional)' : 'Spielklasse oder Niveau (optional)', hintText: (_isPlayer && _coach) ? 'z. B. C-Lizenz, 5 Jahre Jugendtrainer' : 'z. B. Kreisliga', border: const OutlineInputBorder())),
+              TextField(controller: _level, decoration: InputDecoration(labelText: _roleMode ? (_isPlayer ? 'Trainerlizenz oder Erfahrung (optional)' : 'Gewünschte Lizenz oder Erfahrung (optional)') : 'Spielklasse oder Niveau (optional)', hintText: _roleMode ? 'z. B. C-Lizenz, 5 Jahre Jugendtrainer' : 'z. B. Kreisliga', border: const OutlineInputBorder())),
               const SizedBox(height: 12),
               PickerField(label: 'Bundesland *', value: _state, options: bundeslaender, onSelected: (v) => setState(() => _state = v)),
               const SizedBox(height: 12),

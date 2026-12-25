@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bundesliga Tabelle und Tippspiel: Tippe mit deinem Verein | Fußball-Börse</title>
+<meta name="description" content="Aktuelle Bundesliga-Tabelle und Ergebnisse. Lege kostenlos eine Tipprunde für deinen Verein oder deine Freunde an. Nur Punkte und Ehre.">
+<link rel="canonical" href="https://boerse-fussball.github.io/fussball-boerse/tippspiel.html">
+<meta name="theme-color" content="#04060b">
+<meta property="og:title" content="Bundesliga Tabelle und Tippspiel: Tippe mit deinem Verein | Fußball-Börse">
+<meta property="og:description" content="Aktuelle Bundesliga-Tabelle und Ergebnisse. Lege kostenlos eine Tipprunde für deinen Verein oder deine Freunde an. Nur Punkte und Ehre.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://boerse-fussball.github.io/fussball-boerse/tippspiel.html">
+<meta property="og:image" content="https://boerse-fussball.github.io/fussball-boerse/werbespot.jpg">
+<link rel="stylesheet" href="seite.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Bundesliga-Tabelle und Tippspiel", "description": "Aktuelle Bundesliga-Tabelle und Ergebnisse. Lege kostenlos eine Tipprunde für deinen Verein oder deine Freunde an. Nur Punkte und Ehre.", "inLanguage": "de", "url": "https://boerse-fussball.github.io/fussball-boerse/tippspiel.html", "dateModified": "2026-12-25"}</script>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="./">Fußball-Börse</a><a href="ratgeber.html">Ratgeber</a><a href="app/">App öffnen</a></div></div>
+<main class="wrap">
+<h1>Bundesliga-Tabelle und Tippspiel</h1>
+<p class="lead">Tippe die Spiele der Bundesliga mit deinem Verein oder deinen Freunden. Kostenlos, mit Einladungscode und Rangliste. Es geht nur um Punkte und Ehre.</p>
+<div class="cta" style="margin:20px 0"><h2>Tipprunde starten</h2><p>Lege in der App eine Runde an und teile den Einladungscode per WhatsApp. Du kannst auch eigene Spiele aus deiner Liga eintragen.</p><a class="btn" href="app/">App im Browser öffnen</a></div>
+<h2>Tabelle</h2>
+<div id="tabelle"><p>Lade Tabelle …</p></div>
+<h2 id="spieltag">Aktueller Spieltag</h2>
+<div id="spiele"><p>Lade Ergebnisse …</p></div>
+<h2>So werden die Punkte vergeben</h2>
+<ul><li><b>3 Punkte</b> für das exakte Ergebnis</li><li><b>2 Punkte</b> für die richtige Tordifferenz</li><li><b>1 Punkt</b> für den richtigen Sieger oder ein Unentschieden</li></ul>
+<p class="note">Tippen ist bis zum Anpfiff möglich. Die Tipps der anderen sind erst nach Spielbeginn sichtbar. Es gibt keine Einsätze und keine Preise. Ergebnisse und Spielplan: OpenLigaDB, Stand wird alle 15 Minuten aktualisiert.</p>
+<script>(function(){
+var d=new Date();d.setMonth(d.getMonth()-6);var season=d.getFullYear();
+fetch('https://xgbpskqkyplaewyxvpoz.supabase.co/rest/v1/tip_matches?select=matchday,kickoff,team1,team2,goals1,goals2,finished&round_id=is.null&season=eq.'+season+'&order=kickoff&limit=400',{headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnYnBza3FreXBsYWV3eXh2cG96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDY1MDQsImV4cCI6MjExMzQyMjUwNH0.UsLPicoa99RYJDgcIIDeATW2UmlSfxPWGIAcqf-PUDM'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(rows){
+var T={};function t(n){return T[n]||(T[n]={n:n,sp:0,s:0,u:0,v:0,tp:0,tg:0,p:0});}
+rows.forEach(function(m){if(!m.finished||m.goals1==null)return;var a=t(m.team1),b=t(m.team2);a.sp++;b.sp++;a.tp+=m.goals1;a.tg+=m.goals2;b.tp+=m.goals2;b.tg+=m.goals1;
+ if(m.goals1>m.goals2){a.s++;b.v++;a.p+=3;}else if(m.goals1<m.goals2){b.s++;a.v++;b.p+=3;}else{a.u++;b.u++;a.p++;b.p++;}});
+var L=Object.keys(T).map(function(k){return T[k];}).sort(function(x,y){return y.p-x.p||(y.tp-y.tg)-(x.tp-x.tg)||y.tp-x.tp;});
+var box=document.getElementById('tabelle');box.textContent='';
+if(!L.length){box.textContent='Noch keine Ergebnisse.';}else{
+var tb=document.createElement('table');var h=document.createElement('tr');['Pl.','Verein','Sp.','S','U','N','Tore','Pkt.'].forEach(function(x){var th=document.createElement('th');th.textContent=x;h.appendChild(th);});tb.appendChild(h);
+L.forEach(function(x,i){var tr=document.createElement('tr');[i+1,x.n,x.sp,x.s,x.u,x.v,x.tp+':'+x.tg,x.p].forEach(function(v){var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});tb.appendChild(tr);});box.appendChild(tb);}
+var now=Date.now()-3*3600*1000;var cur=null;rows.forEach(function(m){if(cur===null&&new Date(m.kickoff).getTime()>=now)cur=m.matchday;});
+if(cur===null&&rows.length)cur=rows[rows.length-1].matchday;
+var sp=document.getElementById('spiele');sp.textContent='';
+var day=rows.filter(function(m){return m.matchday===cur;});
+var hh=document.getElementById('spieltag');hh.textContent=cur?cur+'. Spieltag':'Aktueller Spieltag';
+day.forEach(function(m){var c=document.createElement('div');c.className='card';var b=document.createElement('b');b.textContent=m.team1+' – '+m.team2;var p=document.createElement('p');var k=new Date(m.kickoff);
+ p.textContent=(m.finished&&m.goals1!=null?'Endstand '+m.goals1+':'+m.goals2+' · ':'')+k.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr';c.appendChild(b);c.appendChild(p);sp.appendChild(c);});
+if(!day.length)sp.textContent='Keine Spiele gefunden.';
+}).catch(function(){document.getElementById('tabelle').textContent='Die Tabelle konnte nicht geladen werden.';document.getElementById('spiele').textContent='';});
+})();</script>
+</main>
+<footer><div class="wrap"><a href="ratgeber.html">Ratgeber</a><a href="anleitung.html">Anleitung</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Fußball-Börse Deutschland</span></div></footer>
+</body>
+</html>
