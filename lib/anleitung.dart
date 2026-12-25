@@ -76,6 +76,11 @@ const _secs = <_Sec>[
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
   ]),
+  _Sec('💶', 'Förderung und Sponsoren', [
+    'Auf der Startseite findest du die Karte „Förderung und Sponsoren“. Wähle, wofür ihr Geld braucht, und du siehst passende Förderprogramme mit Frist, Höhe und Bedingungen.',
+    'Landesprogramme gibt es bisher für Sachsen, dazu ein bundesweites Programm. Es gilt immer die Seite des Fördergebers.',
+    'Für den Antrag und für Sponsoren erstellt dir die App einen Text, den du kopieren oder teilen kannst.',
+  ]),
   _Sec('📋', 'Wechsel-Ratgeber', [
     'Fristen, Abmeldung und Vorlagen für den Vereinswechsel.',
   ]),
