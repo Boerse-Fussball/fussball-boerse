@@ -207,6 +207,7 @@ class _TippRoundState extends State<TippRoundScreen> {
   bool _ready = false;
   bool _failed = false;
   bool _wholeSeason = true;
+  String _league = 'bl1';
   Future<_DayData>? _dayFuture;
   Future<_DayData>? _customFuture;
   Future<List<Map<String, dynamic>>>? _rankFuture;
@@ -235,11 +236,11 @@ class _TippRoundState extends State<TippRoundScreen> {
       final s = await db.from('tip_matches').select('season').order('season', ascending: false).limit(1);
       _season = (s as List).isEmpty ? 0 : (s.first['season'] as int);
       final since = DateTime.now().toUtc().subtract(const Duration(hours: 3)).toIso8601String();
-      final n = await db.from('tip_matches').select('matchday').eq('season', _season).gte('kickoff', since).order('kickoff').limit(1);
+      final n = await db.from('tip_matches').select('matchday').eq('season', _season).eq('league', _league).gte('kickoff', since).order('kickoff').limit(1);
       if ((n as List).isNotEmpty) {
         _day = n.first['matchday'] as int;
       } else {
-        final l = await db.from('tip_matches').select('matchday').eq('season', _season).order('matchday', ascending: false).limit(1);
+        final l = await db.from('tip_matches').select('matchday').eq('season', _season).eq('league', _league).order('matchday', ascending: false).limit(1);
         _day = (l as List).isEmpty ? 1 : (l.first['matchday'] as int);
       }
       if (!mounted) return;
@@ -260,7 +261,7 @@ class _TippRoundState extends State<TippRoundScreen> {
   Future<_DayData> _loadMatches(bool custom) async {
     final ms = custom
         ? await db.from('tip_matches').select().eq('round_id', _rid).order('kickoff')
-        : await db.from('tip_matches').select().eq('season', _season).eq('matchday', _day).isFilter('round_id', null).order('kickoff');
+        : await db.from('tip_matches').select().eq('season', _season).eq('matchday', _day).eq('league', _league).isFilter('round_id', null).order('kickoff');
     final matches = List<Map<String, dynamic>>.from(ms as List);
     final ids = [for (final m in matches) m['id'] as int];
     final ps = ids.isEmpty ? <dynamic>[] : await db.from('tip_picks').select('user_id, match_id, g1, g2').eq('round_id', _rid).inFilter('match_id', ids);
@@ -283,7 +284,7 @@ class _TippRoundState extends State<TippRoundScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _loadRank() async {
-    final r = await db.rpc('tip_ranking', params: {'p_round': _rid, 'p_matchday': _wholeSeason ? null : _day});
+    final r = await db.rpc('tip_ranking', params: {'p_round': _rid, 'p_matchday': _wholeSeason ? null : _day, 'p_league': _wholeSeason ? null : _league});
     return List<Map<String, dynamic>>.from(r as List);
   }
 
@@ -477,6 +478,21 @@ class _TippRoundState extends State<TippRoundScreen> {
     );
   }
 
+  Widget _leagueBar() => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SegmentedButton<String>(
+          segments: const [ButtonSegment(value: 'bl1', label: Text('1. Bundesliga')), ButtonSegment(value: 'bl2', label: Text('2. Bundesliga'))],
+          selected: {_league},
+          onSelectionChanged: (s) {
+            setState(() {
+              _league = s.first;
+              _ready = false;
+            });
+            _init();
+          },
+        ),
+      );
+
   Widget _tipTab() {
     if (_failed) return ListView(padding: const EdgeInsets.all(16), children: const [InfoBox(title: 'Laden nicht möglich', body: 'Die Spiele konnten nicht geladen werden. Versuche es später noch einmal.')]);
     if (!_ready || _dayFuture == null) return const Center(child: CircularProgressIndicator());
@@ -484,6 +500,7 @@ class _TippRoundState extends State<TippRoundScreen> {
       future: _dayFuture,
       builder: (context, snap) {
         return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+          _leagueBar(),
           _dayBar(),
           if (snap.connectionState != ConnectionState.done)
             const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
@@ -594,7 +611,7 @@ class _TippRoundState extends State<TippRoundScreen> {
               itemBuilder: (_) => [PopupMenuItem(value: 'leave', child: Text('${widget.round['owner']}' == _uid ? 'Tipprunde löschen' : 'Tipprunde verlassen'))],
             ),
           ],
-          bottom: const TabBar(tabs: [Tab(text: 'Bundesliga'), Tab(text: 'Eigene Spiele'), Tab(text: 'Rangliste')]),
+          bottom: const TabBar(tabs: [Tab(text: 'Liga'), Tab(text: 'Eigene Spiele'), Tab(text: 'Rangliste')]),
         ),
         body: Column(children: [
           Padding(

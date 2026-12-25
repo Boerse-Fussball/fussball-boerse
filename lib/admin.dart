@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'config.dart';
+import 'overview.dart';
 import 'stats.dart';
 import 'theme.dart';
 
@@ -93,6 +94,8 @@ class _AdminScreenState extends State<AdminScreen> {
               final active = all.where((c) => c['status'] == 'approved' || c['status'] == 'pending').toList();
               final rejected = all.where((c) => c['status'] == 'rejected').toList();
               return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+                const AdminOverviewCard(),
+                const SizedBox(height: 12),
                 const VisitStatsCard(),
                 const SizedBox(height: 12),
                 const InfoBox(title: 'Nachträgliche Kontrolle', body: 'Neue Vereine sind sofort aktiv. Hier siehst du alle Vereine, die neuesten zuerst. Bei Problemen kannst du einen Verein sperren und später wieder freigeben.'),

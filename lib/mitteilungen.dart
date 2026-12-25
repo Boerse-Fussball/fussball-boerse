@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'config.dart';
+import 'merkliste.dart';
 import 'models.dart';
 import 'theme.dart';
 
@@ -350,10 +351,10 @@ class _InboxState extends State<InboxScreen> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
+        length: 3,
         child: Scaffold(
-          appBar: AppBar(title: const Text('Mitteilungen'), bottom: const TabBar(tabs: [Tab(text: 'Mitteilungen'), Tab(text: 'Anfragen')])),
-          body: TabBarView(children: [_notesTab(), _reqTab()]),
+          appBar: AppBar(title: const Text('Mitteilungen'), bottom: const TabBar(tabs: [Tab(text: 'Mitteilungen'), Tab(text: 'Anfragen'), Tab(text: 'Merkliste')])),
+          body: TabBarView(children: [_notesTab(), _reqTab(), const MerklisteTab()]),
         ),
       );
 }
