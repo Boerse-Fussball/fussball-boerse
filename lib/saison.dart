@@ -18,9 +18,9 @@ class _Spec {
   final double zone; // Anteil der Bildschirmhöhe, in dem die Teilchen fallen
   final double smin, smax;
   final int top; // so viele Teilchen verteilt über die obere Kante
-  final bool sun, corners;
+  final bool sun, corners, soft;
   const _Spec(this.chars, this.rise, this.count, this.zone, this.smin, this.smax,
-      {this.top = 0, this.sun = false, this.corners = false});
+      {this.top = 0, this.sun = false, this.corners = false, this.soft = false});
 }
 
 _Spec _specFor(DateTime d) {
@@ -29,9 +29,9 @@ _Spec _specFor(DateTime d) {
     return const _Spec(['✨', '🎉', '✨'], true, 7, 1.0, 11, 16);
   }
   if (m == 12 || (m == 1 && t <= 6)) {
-    return const _Spec([], false, 0, 1.0, 0, 0, corners: true);
+    return const _Spec(['❄️'], false, 7, 0.5, 6, 10, top: 2, corners: true, soft: true);
   }
-  if (m <= 2) return const _Spec(['❄️'], false, 8, 0.38, 8, 12, top: 2);
+  if (m <= 2) return const _Spec(['❄️'], false, 8, 0.5, 6, 10, top: 2, soft: true);
   if (m <= 5) return const _Spec(['🌸', '🌼'], false, 6, 1.0, 10, 14);
   if (m <= 8) return const _Spec([], false, 0, 1.0, 0, 0, sun: true);
   return const _Spec(['🍂', '🍁', '🍃'], false, 9, 1.0, 9, 14);
@@ -55,7 +55,7 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
         ch: _spec.chars[i % _spec.chars.length],
         x: onTop ? 0.2 + r.nextDouble() * 0.6 : (left ? band : 1 - band),
         size: _spec.smin + r.nextDouble() * (_spec.smax - _spec.smin),
-        opacity: 0.55 + r.nextDouble() * 0.35,
+        opacity: _spec.soft ? 0.35 + r.nextDouble() * 0.3 : 0.55 + r.nextDouble() * 0.35,
         period: 16 + r.nextDouble() * 12,
         phase: r.nextDouble(),
         dx: (r.nextDouble() - 0.5) * 30,
@@ -85,7 +85,7 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
             final secs = _c.value * 3600;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               if (_spec.sun) _sun(still ? 0 : secs),
-              if (_spec.corners) ..._corners(),
+              if (_spec.corners) ..._corners(h),
               if (!still)
                 for (final p in _ps) _one(p, secs, w, h),
             ]);
@@ -114,9 +114,18 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
     );
   }
 
-  List<Widget> _corners() => const [
-        Positioned(right: 10, bottom: 86, child: Text('🎅', style: TextStyle(fontSize: 30, decoration: TextDecoration.none))),
-        Positioned(left: 10, bottom: 86, child: Text('🎄', style: TextStyle(fontSize: 28, decoration: TextDecoration.none))),
+  // Kleiner Weihnachtsmann, der vom rechten Rand aus grüßt (steht still).
+  List<Widget> _corners(double h) => [
+        Positioned(
+          right: -9,
+          top: h * 0.4,
+          child: Transform.rotate(angle: -0.35, child: const Text('🎅', style: TextStyle(fontSize: 26, decoration: TextDecoration.none))),
+        ),
+        Positioned(
+          right: 16,
+          top: h * 0.4 - 8,
+          child: const Text('👋', style: TextStyle(fontSize: 13, decoration: TextDecoration.none)),
+        ),
       ];
 
   Widget _one(_P p, double secs, double w, double h) {

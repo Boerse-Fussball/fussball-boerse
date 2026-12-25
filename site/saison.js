@@ -75,13 +75,16 @@
       box.appendChild(r);
     }
     var kf = document.createElement('style');
-    kf.textContent = '.sz{animation-name:szfall}@keyframes szfall{0%{transform:translate3d(0,-3vh,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--dx),38vh,0);opacity:0}}@keyframes ssun{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}.sc.still{animation:none}';
+    kf.textContent = '.sz{animation-name:szfall}@keyframes szfall{0%{transform:translate3d(0,-3vh,0);opacity:0}15%{opacity:.7}85%{opacity:.7}100%{transform:translate3d(var(--dx),50vh,0);opacity:0}}@keyframes ssun{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}.sc.still{animation:none}';
     document.head.appendChild(kf);
     if (s === 'weihnachten') {
-      corner('🎅', 34, 'right:10px;bottom:64px', ';animation:none');
-      corner('🎄', 30, 'left:10px;bottom:110px', ';animation:none');
+      parts(['\u2744\uFE0E'], Math.round(6 * n), 5, 9, 12, 20, 'sz', '#e8f6ff');
+      var sa = document.createElement('span'); sa.className = 'sc still';
+      sa.style.cssText = 'font-size:26px;right:-9px;top:40vh;transform:rotate(-20deg)'; sa.textContent = '🎅'; box.appendChild(sa);
+      var wv = document.createElement('span'); wv.className = 'sc still';
+      wv.style.cssText = 'font-size:13px;right:16px;top:calc(40vh - 8px)'; wv.textContent = '👋'; box.appendChild(wv);
     } else if (s === 'winter') {
-      parts(['\u2744\uFE0E'], Math.round(8 * n), 7, 12, 10, 18, 'sz', '#e8f6ff');
+      parts(['\u2744\uFE0E'], Math.round(7 * n), 5, 9, 12, 20, 'sz', '#e8f6ff');
     } else if (s === 'fruehling') {
       parts(['🌸', '🌼', '🌸'], Math.round(5 * n), 10, 15, 12, 20);
     } else if (s === 'sommer') {

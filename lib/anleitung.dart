@@ -113,6 +113,32 @@ const _secs = <_Sec>[
 
 bool _hinweisGezeigt = false;
 
+bool _weihnachtszeit() {
+  final d = DateTime.now();
+  return (d.month == 12 && d.day < 31) || (d.month == 1 && d.day > 1 && d.day <= 6);
+}
+
+/// Kleine Weihnachtsmütze für den Hilfe-Ball.
+class _MuetzePainter extends CustomPainter {
+  const _MuetzePainter();
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rot = Paint()..color = const Color(0xFFD62828);
+    final weiss = Paint()..color = Colors.white;
+    final p = Path()
+      ..moveTo(0, s.height)
+      ..quadraticBezierTo(s.width * 0.15, s.height * 0.1, s.width * 0.85, s.height * 0.12)
+      ..lineTo(s.width, s.height)
+      ..close();
+    canvas.drawPath(p, rot);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(-1, s.height - 3.2, s.width + 2, 3.6), const Radius.circular(2)), weiss);
+    canvas.drawCircle(Offset(s.width * 0.85, s.height * 0.12), 2.6, weiss);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
 /// Gelber Ball-Button für die Leiste oben.
 class HelpButton extends StatelessWidget {
   const HelpButton({super.key});
@@ -144,10 +170,14 @@ class HelpButton extends StatelessWidget {
             child: InkWell(
               customBorder: const StadiumBorder(),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AnleitungScreen())),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('⚽', style: TextStyle(fontSize: 18)),
+                  Stack(clipBehavior: Clip.none, children: [
+                    const Text('⚽', style: TextStyle(fontSize: 18)),
+                    if (_weihnachtszeit())
+                      Positioned(top: -9, left: -2, child: Transform.rotate(angle: -0.25, child: const CustomPaint(size: Size(16, 12), painter: _MuetzePainter()))),
+                  ]),
                   SizedBox(width: 4),
                   Text('Hilfe', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
                 ]),
