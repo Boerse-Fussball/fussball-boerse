@@ -6,7 +6,7 @@ if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4
 try{sessionStorage.setItem(k,v);}catch(e){}}return v;}
 var id=uid();
 var pill=document.createElement('div');
-pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:68px;white-space:nowrap;z-index:9999;background:rgba(11,16,32,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid #ffe23b;border-radius:999px;padding:7px 13px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);text-align:center;display:none;align-items:center;gap:8px';
+pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;white-space:nowrap;z-index:9998;background:rgba(11,16,32,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid #ffe23b;border-radius:999px;padding:7px 13px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);text-align:center;display:none;align-items:center;gap:8px';
 var dot=document.createElement('span');dot.style.cssText='width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84';
 var txt=document.createElement('span');
 pill.appendChild(dot);pill.appendChild(txt);
