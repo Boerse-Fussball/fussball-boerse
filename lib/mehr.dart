@@ -5,6 +5,7 @@ import 'bewertung.dart';
 import 'erfolge.dart';
 import 'ergebnisse.dart';
 import 'foerderfinder.dart';
+import 'liga.dart';
 import 'mitfahren.dart';
 import 'spielerprofil.dart';
 import 'theme.dart';
@@ -72,6 +73,7 @@ class MehrScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('Spieltag und mehr')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           _tile(context, Icons.scoreboard_outlined, 'Ergebnisse', 'Spielergebnisse aus der Region, von den Vereinen selbst eingetragen.', const ResultsScreen()),
+          _tile(context, Icons.table_chart_outlined, 'Ligen und Spielpläne', 'Fußball-Ligen mit Spielplan und Tabelle: wann spielt wer? Die Vereine tragen die Spiele selbst ein.', const LigaScreen()),
           _tile(context, Icons.directions_car_outlined, 'Mitfahrbörse', 'Fahrgemeinschaften zu Auswärtsspielen anbieten oder suchen.', const RidesScreen()),
           _tile(context, Icons.person_search_outlined, 'Spieler finden', 'Spieler, die einen Verein suchen und ihr Profil freigegeben haben.', const PlayerSearchScreen()),
           _tile(context, Icons.star_rate_rounded, 'Spiele bewerten', 'Pünktlichkeit, Fairness und Organisation des Gegners nach dem Spiel bewerten. Gute Vereine bekommen ein Siegel.', const RatingsScreen()),
