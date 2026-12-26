@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets_auth_gate.dart';
+import '../online.dart';
 import 'club_screen.dart';
 import 'offers_screen.dart';
 import 'profile_screen.dart';
@@ -30,7 +31,10 @@ class _HomeShellState extends State<HomeShell> {
           Expanded(child: Text('FUSSBALL-BÖRSE\nDEUTSCHLAND', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, height: 1.05, letterSpacing: .35))),
         ]),
       ),
-      body: IndexedStack(index: _tab, children: pages),
+      body: Stack(children: [
+        IndexedStack(index: _tab, children: pages),
+        const Positioned(left: 0, right: 0, bottom: 8, child: IgnorePointer(child: Center(child: OnlineBadge()))),
+      ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (v) => setState(() => _tab = v),

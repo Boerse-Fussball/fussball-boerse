@@ -81,10 +81,6 @@ const _secs = <_Sec>[
     'Unter „Spieltag und mehr“ → „Förderfinder“ findest du Zuschüsse und Stiftungen für Sportvereine von Bund, Ländern, Sportbünden und Stiftungen. Wähle dein Bundesland und den Zweck, zum Beispiel Sportstätten, Jugend oder Ehrenamt.',
     'Jede Karte hat einen Link zur offiziellen Stelle. Die Angaben sind ohne Gewähr, Fristen und Bedingungen prüfst du bitte beim Geber.',
   ]),
-  _Sec('📅', 'Ligen und Spielpläne', [
-    'Unter „Spieltag und mehr“ → „Ligen und Spielpläne“ siehst du Fußball-Ligen mit Spielplan und Tabelle. Jeder kann nachschauen, wann welche Mannschaft spielt.',
-    'Mitglieder eines bestätigten Vereins tragen mit „Spiel eintragen“ ihre Spiele ein und tippen später auf das Spiel, um das Ergebnis zu melden. Die Tabelle rechnet sich daraus von allein. Alle Angaben stammen von den Vereinen, ohne Gewähr.',
-  ]),
   _Sec('📲', 'App laden', [
     'Alle Apps findest du auf der Download-Seite. Tippe oben auf „Hilfe“ und dann auf „App laden und aktualisieren“. Neue Versionen installierst du einfach über die alte App. Bald gibt es die App auch offiziell im Store.',
   ]),
