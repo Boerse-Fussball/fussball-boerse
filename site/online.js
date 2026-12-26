@@ -6,7 +6,7 @@ if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4
 try{sessionStorage.setItem(k,v);}catch(e){}}return v;}
 var id=uid();
 var pill=document.createElement('div');
-pill.style.cssText='position:fixed;left:calc(50% + 3px);top:12px;width:calc(50% - 12px);max-width:230px;box-sizing:border-box;justify-content:center;white-space:nowrap;z-index:9999;background:rgba(11,16,32,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid #ffe23b;border-radius:999px;padding:8px 10px;font:700 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;align-items:center;gap:7px';
+pill.style.cssText='position:fixed;left:8px;bottom:46px;white-space:nowrap;z-index:9999;background:rgba(11,16,32,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid #ffe23b;border-radius:999px;padding:8px 10px;font:700 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);display:none;align-items:center;gap:7px';
 var dot=document.createElement('span');dot.style.cssText='width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84';
 var txt=document.createElement('span');
 pill.appendChild(dot);pill.appendChild(txt);

@@ -1,7 +1,7 @@
 (function(){
 var gold='#ffe23b';
 function el(t,s,x){var e=document.createElement(t);if(s)e.style.cssText=s;if(x!=null)e.textContent=x;return e;}
-var btn=el('button','position:fixed;left:calc(50% - 3px);top:-70px;transform:translateX(-100%);width:calc(50% - 12px);max-width:230px;box-sizing:border-box;z-index:9999;background:'+gold+';color:#111;border:0;border-radius:999px;padding:8px 10px;font:800 13px system-ui,sans-serif;box-shadow:0 0 22px rgba(255,226,59,.6),0 6px 22px rgba(0,0,0,.45);cursor:pointer;transition:top .6s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap','\u26BD Anleitung');
+var btn=el('button','position:fixed;left:50%;top:-70px;transform:translateX(-50%);z-index:9999;background:'+gold+';color:#111;border:0;border-radius:999px;padding:8px 10px;font:800 13px system-ui,sans-serif;box-shadow:0 0 22px rgba(255,226,59,.6),0 6px 22px rgba(0,0,0,.45);cursor:pointer;transition:top .6s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap','\u26BD Anleitung');
 btn.setAttribute('aria-haspopup','dialog');
 try{var dd=new Date(),mm=dd.getMonth()+1,tt=dd.getDate(),qq=(location.search.match(/[?&]saison=([a-z]+)/)||[])[1];
 var xm=qq?qq==='weihnachten':((mm===12&&tt<31)||(mm===1&&tt>1&&tt<=6));
