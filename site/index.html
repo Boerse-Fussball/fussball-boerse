@@ -118,7 +118,7 @@ var h=document.createElement('p');h.textContent=rows.length?(rows.length+(rows.l
 rows.slice(0,5).forEach(function(x){var c=document.createElement('div');c.className='card';var b=document.createElement('b');b.textContent=(x.clubs&&x.clubs.name)||'Verein';var p=document.createElement('p');var t=x.match_date.split('-');
 p.textContent=(L[x.kind]||'Gesuch')+' · '+t[2]+'.'+t[1]+'.'+t[0]+(x.teams?' · '+x.teams.name+' ('+x.teams.age_group+')':'')+(x.venue_city?' · '+x.venue_city:'')+(x.federal_state?' · '+x.federal_state:'');c.appendChild(b);c.appendChild(p);box.appendChild(c);});
 }).catch(function(){box.textContent='Die aktuellen Gesuche findest du direkt in der App.';});
-})();</script><script src="fristen.js"></script><script src="hilfe.js?v=5" defer></script><script src="online.js?v=2" defer></script><script src="ticker.js?v=1" defer></script>
+})();</script><script src="fristen.js"></script><script src="hilfe.js?v=5" defer></script><script src="online.js?v=3" defer></script><script src="ticker.js?v=1" defer></script>
 <script src="saison.js?v=2" defer></script>
 </body>
 </html>
