@@ -47,12 +47,13 @@ class _OnlineBadgeState extends State<OnlineBadge> {
   Widget build(BuildContext context) {
     if (_n <= 0) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.only(right: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(color: const Color(0xCC0B1020), borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0xFFFFE23B))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFF3DDC84), shape: BoxShape.circle)),
-        const SizedBox(width: 8),
-        Text(_n == 1 ? '1 Person gerade online' : '$_n Personen gerade online', style: const TextStyle(color: Color(0xFFF2F1EC), fontSize: 13, fontWeight: FontWeight.w600)),
+        Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF3DDC84), shape: BoxShape.circle)),
+        const SizedBox(width: 5),
+        Text('$_n online', style: const TextStyle(color: Color(0xFFF2F1EC), fontSize: 12, fontWeight: FontWeight.w700)),
       ]),
     );
   }

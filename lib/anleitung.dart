@@ -185,15 +185,15 @@ class HelpButton extends StatelessWidget {
                 PopupMenuItem(value: 1, child: Text('📲  App laden und aktualisieren\nBald offiziell im Store erhältlich', style: TextStyle(height: 1.3))),
               ],
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Stack(clipBehavior: Clip.none, children: [
-                    const Text('⚽', style: TextStyle(fontSize: 18)),
+                    const Text('⚽', style: TextStyle(fontSize: 15)),
                     if (_weihnachtszeit())
                       Positioned(top: -9, left: -2, child: Transform.rotate(angle: -0.25, child: const CustomPaint(size: Size(16, 12), painter: _MuetzePainter()))),
                   ]),
                   SizedBox(width: 4),
-                  Text('Hilfe', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+                  Text('Hilfe', style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),

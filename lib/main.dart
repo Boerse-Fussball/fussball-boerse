@@ -62,7 +62,6 @@ class FussballBoerseApp extends StatelessWidget {
                 child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: child),
               ),
               const Positioned.fill(child: SaisonOverlay()),
-              Positioned(top: MediaQuery.paddingOf(context).top + 58, right: 8, child: const IgnorePointer(child: OnlineBadge())),
             ]),
           ),
           home: const HomeScreen(),
@@ -216,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
         appBar: AppBar(
           titleSpacing: 0,
           title: const SportHeader(),
-          actions: const [HelpButton(), NotificationBell()],
+          actions: const [OnlineBadge(), HelpButton(), NotificationBell()],
         ),
         body: _swipeSports(_sceneSync(IndexedStack(index: _tab, children: [
           ValueListenableBuilder<String>(valueListenable: sportNotifier, builder: (_, __, ___) => _homeView()),
