@@ -34,7 +34,7 @@ jobs:
         run: dart run flutter_launcher_icons -f tool/icons/windows.yaml
 
       - name: Windows bauen
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=BUILD_NR=${{ github.run_number }}
 
       - name: ZIP packen
         shell: pwsh
@@ -54,3 +54,17 @@ jobs:
           files: |
             Fussball-Boerse-Windows.zip
             installation/LIESMICH-Windows.txt
+
+      - name: Nur die drei neuesten Versionen behalten
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' \
+            | tr -d '\r' | grep -E '^windows-[0-9]+$' | sort -t- -k2,2nr | tail -n +4 \
+            | while read -r tag; do
+                echo "Loesche $tag"
+                gh release delete "$tag" --yes < /dev/null
+              done

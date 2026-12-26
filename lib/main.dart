@@ -27,6 +27,7 @@ import 'tippspiel.dart';
 import 'pitches.dart';
 import 'theme.dart';
 import 'transfers.dart';
+import 'update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -229,6 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : null,
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
           const Align(alignment: Alignment.centerLeft, child: OnlineBadge()),
+          const UpdateBanner(),
           if (_tab == 0) const NewsTicker(),
           NavigationBar(
           selectedIndex: _tab,

@@ -35,7 +35,7 @@ jobs:
         run: dart run flutter_launcher_icons -f tool/icons/ios.yaml
 
       - name: iOS bauen
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --dart-define=BUILD_NR=${{ github.run_number }}
 
       - name: IPA packen
         run: |
@@ -53,3 +53,17 @@ jobs:
           files: |
             Fussball-Boerse-unsigned.ipa
             installation/LIESMICH-iOS.txt
+
+      - name: Nur die drei neuesten Versionen behalten
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' \
+            | tr -d '\r' | grep -E '^ios-[0-9]+$' | sort -t- -k2,2nr | tail -n +4 \
+            | while read -r tag; do
+                echo "Loesche $tag"
+                gh release delete "$tag" --yes < /dev/null
+              done

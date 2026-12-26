@@ -54,7 +54,7 @@ jobs:
           EOF
 
       - name: APK bauen
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=BUILD_NR=${{ github.run_number }}
 
       - name: Als Testversion bereitstellen
         uses: softprops/action-gh-release@v2
@@ -65,3 +65,17 @@ jobs:
           files: |
             build/app/outputs/flutter-apk/app-release.apk
             installation/LIESMICH-Android.txt
+
+      - name: Nur die drei neuesten Versionen behalten
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[].tagName' \
+            | tr -d '\r' | grep -E '^build-[0-9]+$' | sort -t- -k2,2nr | tail -n +4 \
+            | while read -r tag; do
+                echo "Loesche $tag"
+                gh release delete "$tag" --yes < /dev/null
+              done

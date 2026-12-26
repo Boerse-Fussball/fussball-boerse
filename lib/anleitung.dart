@@ -83,6 +83,7 @@ const _secs = <_Sec>[
   ]),
   _Sec('📲', 'App laden', [
     'Alle Apps findest du auf der Download-Seite. Tippe oben auf „Hilfe“ und dann auf „App laden und aktualisieren“. Neue Versionen installierst du einfach über die alte App. Bald gibt es die App auch offiziell im Store.',
+    'Gibt es eine neue Version, zeigt dir die App beim Öffnen einen Hinweis. Mit „Jetzt laden“ lädst du sie direkt herunter. Die Web-App im Browser ist immer aktuell.',
   ]),
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
