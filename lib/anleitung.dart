@@ -81,6 +81,9 @@ const _secs = <_Sec>[
     'Unter „Spieltag und mehr“ → „Förderfinder“ findest du Zuschüsse und Stiftungen für Sportvereine von Bund, Ländern, Sportbünden und Stiftungen. Wähle dein Bundesland und den Zweck, zum Beispiel Sportstätten, Jugend oder Ehrenamt.',
     'Jede Karte hat einen Link zur offiziellen Stelle. Die Angaben sind ohne Gewähr, Fristen und Bedingungen prüfst du bitte beim Geber.',
   ]),
+  _Sec('📲', 'App laden', [
+    'Alle Apps findest du auf der Download-Seite. Tippe oben auf „Hilfe“ und dann auf „App laden und aktualisieren“. Neue Versionen installierst du einfach über die alte App. Bald gibt es die App auch offiziell im Store.',
+  ]),
   _Sec('🏆', 'Aktivste Vereine', [
     'Auf der Startseite stehen die drei aktivsten Vereine der letzten 30 Tage.',
   ]),
