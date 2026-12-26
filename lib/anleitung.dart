@@ -101,7 +101,7 @@ const _secs = <_Sec>[
     'Auf der Startseite läuft unten ein Band mit aktuellen Schlagzeilen aus dem Sport. Tippe auf eine Meldung, um sie bei der Quelle zu lesen.',
   ]),
   _Sec('❓', 'Hilfe', [
-    'Oben auf der Startseite findest du den gelben Hilfe-Knopf. Dort steht diese Anleitung. Die ausführliche Version gibt es auch im Browser.',
+    'Oben auf der Startseite findest du den gelben Hilfe-Knopf. Tippe darauf, dann siehst du zwei Punkte: die Anleitung und „App laden und aktualisieren“. Der zweite führt zur Download-Seite mit der neuesten App. Die ausführliche Anleitung gibt es auch im Browser.',
   ]),
   _Sec('🎄', 'Jahreszeiten', [
     'Je nach Jahreszeit gibt es eine kleine Dekoration: leichter Schnee im Winter, Sonnenschein im Sommer, kleine Blätter im Herbst und zu Weihnachten eine kleine Deko in den Ecken. Du kannst alles ganz normal bedienen. Wenn bei dir „Animationen entfernen“ eingeschaltet ist, bleibt die App ruhig.',
@@ -167,9 +167,20 @@ class HelpButton extends StatelessWidget {
           child: Material(
             color: _gelb,
             shape: const StadiumBorder(),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AnleitungScreen())),
+            child: PopupMenuButton<int>(
+              tooltip: '',
+              offset: const Offset(0, 44),
+              onSelected: (v) {
+                if (v == 0) {
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AnleitungScreen()));
+                } else {
+                  launchUrl(Uri.parse('https://boerse-fussball.github.io/fussball-boerse/#download'), mode: LaunchMode.externalApplication);
+                }
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 0, child: Text('📖  Anleitung')),
+                PopupMenuItem(value: 1, child: Text('📲  App laden und aktualisieren')),
+              ],
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [

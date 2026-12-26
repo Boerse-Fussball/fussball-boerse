@@ -15,7 +15,8 @@ bar.appendChild(el('b','color:'+gold+';font:800 16px system-ui,sans-serif','\u26
 var right=el('div','display:flex;align-items:center;gap:12px');
 var nt=el('a','color:#e8ecf6;font:14px system-ui,sans-serif','In neuem Tab');nt.href='anleitung.html';nt.target='_blank';nt.rel='noopener';
 var x=el('button','background:'+gold+';color:#111;border:0;border-radius:999px;width:38px;height:38px;font-size:24px;font-weight:800;cursor:pointer;line-height:1','\u00D7');x.setAttribute('aria-label','Schlie\u00DFen');
-right.appendChild(nt);right.appendChild(x);bar.appendChild(right);
+var dl=el('a','color:'+gold+';font:700 14px system-ui,sans-serif;white-space:nowrap','\uD83D\uDCF2 App laden');dl.href='./#download';dl.addEventListener('click',function(){close();});
+right.appendChild(dl);right.appendChild(nt);right.appendChild(x);bar.appendChild(right);
 var fr=el('iframe','width:100%;max-width:940px;flex:1;border:0;background:#04060b');
 fr.title='Anleitung';
 ov.appendChild(bar);ov.appendChild(fr);
