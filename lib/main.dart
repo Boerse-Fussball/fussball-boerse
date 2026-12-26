@@ -228,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? FloatingActionButton.extended(heroTag: null, onPressed: _newOffer, icon: const Icon(Icons.add), label: const Text('Spiel anbieten'))
             : null,
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Align(alignment: Alignment.centerLeft, child: Padding(padding: EdgeInsets.only(left: 8, bottom: 4), child: OnlineBadge())),
+          const Align(alignment: Alignment.centerLeft, child: OnlineBadge()),
           if (_tab == 0) const NewsTicker(),
           NavigationBar(
           selectedIndex: _tab,
