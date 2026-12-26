@@ -49,18 +49,18 @@ class _OnlineBadgeState extends State<OnlineBadge> {
     return Tooltip(
       message: 'Personen gerade online',
       child: Container(
-        width: 42,
-        height: 32,
+        width: 84,
+        height: 16,
         alignment: Alignment.center,
         decoration: const BoxDecoration(
-          color: Color(0xCC0B1020),
+          color: Color(0x590B1020),
           border: Border(top: BorderSide(color: Color(0x99FFE23B)), right: BorderSide(color: Color(0x99FFE23B))),
-          borderRadius: BorderRadius.only(topRight: Radius.circular(10)),
+          borderRadius: BorderRadius.only(topRight: Radius.circular(8)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 7, height: 7, decoration: const BoxDecoration(color: Color(0xFF3DDC84), shape: BoxShape.circle)),
-          const SizedBox(width: 5),
-          Text('$_n', style: const TextStyle(color: Color(0xFFF2F1EC), fontSize: 13, fontWeight: FontWeight.w800)),
+          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF3DDC84), shape: BoxShape.circle)),
+          const SizedBox(width: 4),
+          Text('$_n online', style: const TextStyle(color: Color(0xFFF2F1EC), fontSize: 10.5, fontWeight: FontWeight.w700)),
         ]),
       ),
     );

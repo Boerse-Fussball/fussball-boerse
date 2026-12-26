@@ -6,7 +6,7 @@ if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4
 try{sessionStorage.setItem(k,v);}catch(e){}}return v;}
 var id=uid();
 var pill=document.createElement('div');
-pill.style.cssText='position:fixed;left:0;bottom:38px;height:38px;width:42px;box-sizing:border-box;padding:0;justify-content:center;gap:5px;z-index:9981;background:rgba(11,16,32,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid rgba(255,226,59,.6);border-left:0;border-bottom:0;border-radius:0 10px 0 0;font:800 14px system-ui,sans-serif;display:none;align-items:center';pill.title='Personen gerade online';
+pill.style.cssText='position:fixed;left:0;bottom:38px;height:19px;width:84px;box-sizing:border-box;padding:0;justify-content:center;gap:5px;z-index:9981;background:rgba(11,16,32,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f2f1ec;border:1px solid rgba(255,226,59,.6);border-left:0;border-bottom:0;border-radius:0 8px 0 0;font:700 11px system-ui,sans-serif;display:none;align-items:center';pill.title='Personen gerade online';
 var dot=document.createElement('span');dot.style.cssText='width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84';
 var txt=document.createElement('span');
 pill.appendChild(dot);pill.appendChild(txt);
@@ -14,7 +14,7 @@ function ping(){
   if(document.hidden)return;
   fetch(URL_,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})})
   .then(function(r){return r.ok?r.json():null;})
-  .then(function(n){if(typeof n==='number'&&n>0){txt.textContent=n;pill.style.display='flex';}})
+  .then(function(n){if(typeof n==='number'&&n>0){txt.textContent=n+' online';var tk=document.getElementById('bfTicker');if(tk&&tk.firstChild&&tk.firstChild.offsetWidth)pill.style.width=tk.firstChild.offsetWidth+'px';pill.style.display='flex';}})
   .catch(function(){});
 }
 function start(){document.body.appendChild(pill);ping();setInterval(ping,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ping();});}
