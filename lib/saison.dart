@@ -18,9 +18,9 @@ class _Spec {
   final double zone; // Anteil der Bildschirmhöhe, in dem die Teilchen fallen
   final double smin, smax;
   final int top; // so viele Teilchen verteilt über die obere Kante
-  final bool sun, corners, soft;
+  final bool sun, corners, soft, snow;
   const _Spec(this.chars, this.rise, this.count, this.zone, this.smin, this.smax,
-      {this.top = 0, this.sun = false, this.corners = false, this.soft = false});
+      {this.top = 0, this.sun = false, this.corners = false, this.soft = false, this.snow = false});
 }
 
 _Spec _specFor(DateTime d) {
@@ -29,9 +29,9 @@ _Spec _specFor(DateTime d) {
     return const _Spec(['✨', '🎉', '✨'], true, 7, 1.0, 11, 16);
   }
   if (m == 12 || (m == 1 && t <= 6)) {
-    return const _Spec(['❄️'], false, 7, 0.5, 6, 10, top: 2, corners: true, soft: true);
+    return const _Spec([], false, 0, 0.5, 0, 0, corners: true, snow: true);
   }
-  if (m <= 2) return const _Spec(['❄️'], false, 8, 0.5, 6, 10, top: 2, soft: true);
+  if (m <= 2) return const _Spec([], false, 0, 0.5, 0, 0, snow: true);
   if (m <= 5) return const _Spec(['🌸', '🌼'], false, 6, 1.0, 10, 14);
   if (m <= 8) return const _Spec([], false, 0, 1.0, 0, 0, sun: true);
   return const _Spec(['🍂', '🍁', '🍃'], false, 9, 1.0, 9, 14);
@@ -41,11 +41,27 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
   late final AnimationController _c;
   late final _Spec _spec;
   late final List<_P> _ps;
+  late final List<_F> _flakes;
 
   @override
   void initState() {
     super.initState();
     _spec = _specFor(DateTime.now());
+    final fr = math.Random(11);
+    _flakes = _spec.snow
+        ? List.generate(46, (i) {
+            final links = i.isEven;
+            final band = 0.05 * fr.nextDouble();
+            return _F(
+              x: links ? band : 1 - band,
+              phase: fr.nextDouble(),
+              period: 14 + fr.nextDouble() * 12,
+              r: 0.7 + fr.nextDouble() * 1.0,
+              sway: 2 + fr.nextDouble() * 4,
+              op: 0.5 + fr.nextDouble() * 0.4,
+            );
+          })
+        : const [];
     final r = math.Random(7);
     _ps = List.generate(_spec.count, (i) {
       final onTop = i < _spec.top;
@@ -61,7 +77,7 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
         dx: (r.nextDouble() - 0.5) * 30,
       );
     });
-    final needAnim = _spec.count > 0 || _spec.sun;
+    final needAnim = _spec.count > 0 || _spec.sun || _spec.snow;
     _c = AnimationController(vsync: this, duration: const Duration(seconds: 3600));
     if (needAnim) _c.repeat();
   }
@@ -85,6 +101,7 @@ class _SaisonOverlayState extends State<SaisonOverlay> with SingleTickerProvider
             final secs = _c.value * 3600;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               if (_spec.sun) _sun(still ? 0 : secs),
+              if (_spec.snow && !still) Positioned.fill(child: CustomPaint(painter: _SnowPainter(_flakes, secs, _spec.zone))),
               if (_spec.corners) ..._corners(h),
               if (!still)
                 for (final p in _ps) _one(p, secs, w, h),
@@ -149,4 +166,32 @@ class _P {
   final String ch;
   final double x, size, opacity, period, phase, dx;
   _P({required this.ch, required this.x, required this.size, required this.opacity, required this.period, required this.phase, required this.dx});
+}
+
+class _F {
+  const _F({required this.x, required this.phase, required this.period, required this.r, required this.sway, required this.op});
+  final double x, phase, period, r, sway, op;
+}
+
+/// Ganz feiner, weißer Rieselschnee, nur an den Rändern.
+class _SnowPainter extends CustomPainter {
+  _SnowPainter(this.flakes, this.secs, this.zone);
+  final List<_F> flakes;
+  final double secs, zone;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final paint = Paint()..isAntiAlias = true;
+    for (final f in flakes) {
+      final prog = ((secs / f.period) + f.phase) % 1.0;
+      final fade = math.min(1.0, math.min(prog, 1 - prog) * 6);
+      final x = f.x * s.width + math.sin(prog * math.pi * 4 + f.phase * 6) * f.sway;
+      final y = prog * zone * s.height;
+      paint.color = Colors.white.withOpacity(f.op * fade);
+      canvas.drawCircle(Offset(x, y), f.r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SnowPainter old) => true;
 }
