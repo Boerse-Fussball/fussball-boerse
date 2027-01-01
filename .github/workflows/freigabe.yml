@@ -1,0 +1,31 @@
+name: Paket freigeben
+
+# Das private Projekt legt fertige Apps auf einen Zweig paket-<Name>. Daraus wird hier eine Veröffentlichung, danach verschwindet der Zweig.
+on:
+  push:
+    branches: ['paket-**']
+
+permissions:
+  contents: write
+
+jobs:
+  freigeben:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ZWEIG: ${{ github.ref_name }}
+        run: |
+          TAG="${ZWEIG#paket-}"
+          [[ "$TAG" =~ ^(build|windows|ios)-[0-9]+$ ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dateien/* --clobber
+          else
+            gh release create "$TAG" dateien/* --target main --prerelease --title "$(cat titel.txt)" --notes-file text.txt
+          fi
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E "^${TAG%-*}-[0-9]+$" | sort -t- -k2,2nr | tail -n +4 \
+            | while read -r alt; do gh release delete "$alt" --yes --cleanup-tag < /dev/null; done
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$ZWEIG"
