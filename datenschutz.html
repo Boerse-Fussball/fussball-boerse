@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz – Sporio</title>
+<meta name="description" content="Die kostenlose Börse für Fußballvereine in ganz Deutschland: Gegner für Testspiele finden und Spiele anbieten.">
+<style>
+:root{color-scheme:dark;--bg:#04060b;--card:rgba(12,20,38,.6);--text:#f2f1ec;--muted:#a7aaa2;--y:#ffe23b;--a:#ffb020;--line:#1f2d4d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg) radial-gradient(circle at 90% 0%,rgba(255,226,59,.10),transparent 45%),radial-gradient(circle at 0% 100%,rgba(42,91,215,.30),transparent 55%),linear-gradient(180deg,#04060b,#0a1226 55%,#111f3d) fixed;min-height:100vh;color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{position:relative;overflow:hidden;color:#fff;padding:64px 0 72px;background:radial-gradient(circle at 85% 20%,rgba(255,226,59,.16),transparent 55%),linear-gradient(135deg,#0a1020,#101a33 60%,#2b2a1e);border-bottom:2px solid var(--y);box-shadow:0 8px 40px rgba(255,226,59,.25)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 90px,transparent 90px 180px)}
+.hero:after{content:"";position:absolute;right:-90px;top:50%;width:380px;height:380px;margin-top:-190px;border:3px solid rgba(255,226,59,.35);border-radius:50%;box-shadow:0 0 30px rgba(255,226,59,.25),inset 0 0 30px rgba(255,226,59,.12)}
+.hero .wrap{position:relative;z-index:1}
+.badge{display:inline-block;border:1.5px solid var(--y);color:var(--y);border-radius:20px;padding:5px 16px;font-size:13px;font-weight:700;letter-spacing:.8px;margin:0;box-shadow:0 0 14px rgba(255,226,59,.35)}
+.hero h1{font-size:clamp(30px,6.5vw,52px);line-height:1.1;margin:16px 0 14px;font-weight:900;max-width:640px;text-shadow:0 0 22px rgba(255,226,59,.35)}
+.lead{font-size:19px;max-width:560px;margin:0 0 28px;opacity:.95}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:30px;padding:14px 30px;margin:0 10px 10px 0}
+.btn.w{background:var(--y);color:#111;box-shadow:0 0 22px rgba(255,226,59,.55)}.btn.o{border:2px solid var(--y);color:var(--y);box-shadow:0 0 14px rgba(255,226,59,.3)}
+h2{font-size:28px;margin:56px 0 18px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid rgba(255,226,59,.45);box-shadow:0 0 18px rgba(255,226,59,.14)}
+.card .ic{font-size:30px;display:block;margin-bottom:8px}.card b{display:block;font-size:18px;margin-bottom:4px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:18px 20px;border:1px solid var(--line)}
+.step:before{counter-increment:s;content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 0 14px rgba(255,226,59,.5)}
+.step b{display:block}.step span{color:var(--muted);font-size:15.5px}
+.cta{margin-top:56px;background:linear-gradient(135deg,#0a1020,#18233f);color:#fff;border-radius:26px;padding:34px 28px;border:1.5px solid var(--y);box-shadow:0 0 30px rgba(255,226,59,.25)}
+.cta h2{margin:0 0 8px}.cta p{margin:0 0 18px;opacity:.92}.cta a{color:#fff}
+a{color:var(--y)}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer a{margin-right:18px}
+.legal{padding:36px 0}.legal h1{font-size:30px}.legal h2{font-size:19px;margin:26px 0 6px}.legal p{margin:0 0 6px;white-space:pre-line}
+.card,.step{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.scene{position:fixed;right:-6vw;bottom:-2vh;width:min(86vw,640px);aspect-ratio:1;opacity:.3;pointer-events:none;z-index:0;filter:drop-shadow(0 0 10px #ffe23b) drop-shadow(0 0 28px rgba(255,226,59,.6))}
+.scene svg{width:100%;height:100%;stroke:#ffe23b;stroke-width:15}.scene .a{stroke:#ffb020;stroke-width:9}
+body>*:not(.scene){position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 1000 1000" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="500,235 450,500"/><polyline points="450,500 300,660 170,790"/><polyline points="450,500 580,640 570,860"/><polyline points="490,260 620,380 710,330"/><polyline points="490,260 360,360 300,470"/><circle cx="500" cy="160" r="55"/><circle class="a" cx="700" cy="910" r="50"/><polyline class="a" points="100,940 900,940"/><polyline class="a" points="120,400 260,400"/><polyline class="a" points="80,520 220,520"/></svg></div>
+<main class="wrap legal"><p><a href="./">← Startseite</a></p>
+<h1>Datenschutzerklärung</h1>
+<h2>Verantwortlicher</h2><p>Waldemar Adamowicz, Virchowstrasse 23, 02977 Hoyerswerda, E-Mail: foresti@web.de</p>
+<h2>Welche Daten wir verarbeiten</h2><p>E-Mail-Adresse, Passwort (nur als geschützter Hashwert), dein Name, Angaben zu deinem Verein und deinen Mannschaften sowie die von dir veröffentlichten Spielgesuche, Nachrichten an andere Vereine und Meldungen, die du abgibst. Im Transfermarkt zusätzlich Position, Altersgruppe, Spielklasse, Ort, eine Beschreibung und eine freiwillige Kontaktangabe, aber keinen Namen.</p>
+<h2>Zweck und Rechtsgrundlage</h2><p>Wir verarbeiten die Daten, um dein Konto bereitzustellen und Vereine miteinander zu vernetzen (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<h2>Dienstleister</h2><p>Für Datenbank und Anmeldung nutzen wir Supabase. Die Daten liegen auf Servern in Frankfurt am Main (EU). Diese Webseite wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf werden dabei technisch notwendige Verbindungsdaten wie die IP-Adresse und der Zeitpunkt des Abrufs verarbeitet.</p>
+<h2>Browser-Speicher</h2><p>Die Web-App speichert deine Anmeldung im lokalen Speicher deines Browsers. Das ist technisch notwendig. Wir setzen keine Werbe- oder Analyse-Dienste ein.</p><p>Auf der Startseite merkt sich dein Browser außerdem, ob du den sprechenden Ball schon kennst, ausgeblendet oder stumm geschaltet hast. Diese Einstellungen bleiben auf deinem Gerät. Fragen an den Ball werden nur in deinem Browser ausgewertet und nicht übertragen.</p>
+<h2>Online-Anzeige</h2>
+<p>Auf der Startseite zeigen wir an, wie viele Personen gerade online sind. Dafür sendet dein Browser alle 60 Sekunden eine zufällig erzeugte Kennung an unsere Datenbank (Supabase). Die Kennung wird nur im Arbeitsspeicher des Browser-Tabs gehalten, enthält keine Angaben zu deiner Person und wird nach einem Tag gelöscht. Es werden keine Cookies gesetzt. Rechtsgrundlage ist unser berechtigtes Interesse an einer Nutzungsübersicht (Art. 6 Abs. 1 lit. f DSGVO).</p>
+
+<h2>Spielbewertungen</h2>
+<p>Nach einem vereinbarten Spiel können beteiligte Vereine einander Sterne für Pünktlichkeit, Fairness und Organisation geben. Gespeichert werden der bewertende und der bewertete Verein, die drei Sternwerte und der Zeitpunkt, kein Freitext. Öffentlich sichtbar sind nur Durchschnittswerte eines Vereins, und erst ab drei Bewertungen. Einzelne Bewertungen sind für andere nicht einsehbar.</p>
+
+<h2>Erfolge und Abzeichen</h2>
+<p>Deine Stufe und deine Abzeichen werden bei jedem Aufruf aus deinen vorhandenen Angaben berechnet (zum Beispiel Zahl deiner Einträge und Mitgliedsdauer). Dafür werden keine zusätzlichen Daten gespeichert. Sie sind nur für dich sichtbar. Es gibt keine Preise und keine Gegenleistung.</p>
+
+<h2>Gespeicherte Suchen</h2><p>Wenn du eine Suche speicherst, legen wir deine Auswahl in deinem Konto ab: Art, Sportart, Bundesland, Altersklasse, Zeitraum und, falls du einen Umkreis wählst, die eingegebene Postleitzahl. Wir nutzen sie nur, um dir passende neue Gesuche als Mitteilung zu melden. Nur du siehst deine Suchen. Du kannst sie jederzeit löschen, mit dem Löschen deines Kontos werden sie entfernt.</p>
+<h2>Angebote von Einzelpersonen</h2><p>Auch Personen ohne Verein können unter „Aushilfen“ Unterstützung anbieten (zum Beispiel als Helfer oder Schiedsrichter) und im Transfermarkt ein Gesuch als Spieler oder Trainer einstellen. Dazu gehören die Art des Angebots, Ort, ein freiwilliger Hinweis, eine Kontaktangabe, auf Wunsch Bilder und ein Profilbild. Alles ist nur für angemeldete Nutzer sichtbar, ohne Namen, und wird nach 90 Tagen (bei Aushilfen nach dem gewählten Datum) ausgeblendet. Du kannst es jederzeit selbst bearbeiten oder löschen.</p>
+<h2>Platzstatus</h2><p>Platzstatus: Mitglieder eines Vereins können melden, ob der Platz bespielbar, eingeschränkt oder gesperrt ist, mit einem freiwilligen Hinweis. Gespeichert werden Verein, Status, Hinweis und Zeitpunkt. Die Meldung ist öffentlich sichtbar, enthält aber keine Angaben zu Personen. Sie kann jederzeit zurückgenommen werden.</p>
+<h2>Profilbild</h2><p>Profilbild: Du kannst freiwillig ein Profilbild hochladen. Es wird nur bei Einträgen gezeigt, bei denen du es ausdrücklich einschaltest, und nur für angemeldete Nutzer. Du kannst es jederzeit ändern oder entfernen. Lade nur ein Bild von dir selbst hoch. Bei Kindern und Jugendlichen ist die Einwilligung der Erziehungsberechtigten nötig. Beim Löschen deines Kontos wird das Bild entfernt.</p>
+<h2>Sponsorensuche</h2><p>Sponsorensuche: Vereinsmitglieder können für ihren Verein einen Sponsor suchen. Gespeichert werden Art der Werbung, Überschrift, eine freiwillige Beschreibung, Ort, Bundesland, eine freiwillige Kontaktangabe des Vereins und der Name des Vereins. Die Einträge sind nur für angemeldete Nutzer sichtbar und werden nach 90 Tagen ausgeblendet. Du kannst sie jederzeit selbst löschen. Eine Bezahlung läuft nicht über die App.</p>
+<h2>Schiedsrichter gesucht</h2><p>Schiedsrichter gesucht: Vereinsmitglieder können für ihren Verein dauerhaft Schiedsrichter suchen. Gespeichert werden die Art des Gesuchs, Überschrift, eine freiwillige Beschreibung, Ort, Bundesland, Sportart, eine freiwillige Kontaktangabe des Vereins und der Name des Vereins. Die Einträge sind nur für angemeldete Nutzer sichtbar und werden nach 180 Tagen ausgeblendet. Du kannst sie jederzeit selbst löschen.</p>
+<h2>Vereinsmeldungen und regionale News</h2><p>Vereinsmeldungen: Vereinsmitglieder können Spielberichte und Neuigkeiten ihres Vereins veröffentlichen. Gespeichert werden Überschrift, Text, die Postleitzahl und die Sportart des Vereins sowie dein Konto als Verfasser. Die Meldungen sind für angemeldete Nutzer im Umkreis von 100 Kilometern sichtbar. Die Entfernung wird auf deinem Gerät berechnet, deine eigene Postleitzahl bleibt dort. Meldungen laufen nach 30 Tagen ab, du kannst sie jederzeit löschen. Bitte nenne keine vollen Namen von Kindern und Jugendlichen. Zusätzlich zeigen wir Schlagzeilen aus öffentlichen Nachrichten-Feeds (nur Titel und Link zur Quelle).</p>
+<h2>Meldungen aus der Region</h2><p>Wenn dein Verein ein Testspiel-Gesuch einstellt, melden wir das anderen Vereinen im selben Bundesland und in derselben Sportart, die selbst ein offenes Gesuch haben. Sie erhalten dazu eine Mitteilung in der Glocke und, wenn erlaubt, eine Push-Meldung, höchstens drei pro Tag. Dein Vereinsname, Datum, Uhrzeit und Ort des Gesuchs sind dabei sichtbar, mehr nicht. Du kannst diese Meldungen im Profil mit dem Schalter „Meldungen aus meiner Region“ jederzeit ausschalten. Wir speichern dafür nur diese Einstellung in deinem Konto.</p>
+<h2>Benachrichtigungen aufs Handy</h2>
+<p>Wenn du in der Android-App Benachrichtigungen erlaubst, speichern wir eine technische Kennung deines Geräts (Push-Token) zusammen mit deinem Konto in unserer Datenbank (Supabase). Sie dient nur dazu, dir neue Meldungen aus der Glocke zuzustellen. Für die Zustellung nutzen wir Firebase Cloud Messaging von Google. Dabei werden Titel und Text der Meldung sowie die Gerätekennung an Google übermittelt. Du kannst Benachrichtigungen jederzeit in den Handy-Einstellungen ausschalten. Wenn du dein Konto löschst, wird die Kennung gelöscht. Rechtsgrundlage ist deine Einwilligung durch die Erlaubnis im Handy (Art. 6 Abs. 1 lit. a DSGVO).</p>
+
+<h2>Ergebnisse, Mitfahrbörse und Spielerprofile</h2>
+<p>Vereine können Spielergebnisse und Fahrten eintragen. Diese Angaben sind öffentlich sichtbar und können vom Verein jederzeit gelöscht werden. Ein Spielerprofil ist nur für angemeldete Nutzer sichtbar und nur dann, wenn du es freigibst. Du entscheidest selbst, welche Angaben du machst, und kannst das Profil jederzeit löschen. Minderjährige sollen ein Profil nur mit Zustimmung der Eltern anlegen und keine privaten Kontaktdaten angeben.</p>
+
+<h2>Sichtbarkeit</h2><p>Spielgesuche freigegebener Vereine sind für alle Nutzer sichtbar. Deine E-Mail-Adresse und dein Name sind für andere Nutzer nicht sichtbar. Nachrichten sehen nur die Mitglieder der beiden beteiligten Vereine. Transfer-Gesuche sind nur für angemeldete Nutzer sichtbar und werden spätestens nach 90 Tagen nicht mehr angezeigt.</p>
+<h2>Speicherdauer</h2><p>Wir speichern deine Daten, solange dein Konto besteht. Nach einer Löschung deines Kontos werden deine Spielgesuche und Nachrichten anonymisiert. Vereine, die nur du verwaltet hast, werden samt Inhalt gelöscht. Meldungen speichern wir nur so lange, wie es für ihre Bearbeitung nötig ist.</p>
+<h2>Deine Rechte</h2><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreibe dazu an die oben genannte E-Mail-Adresse.</p>
+<h2>Beschwerderecht</h2><p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.</p>
+</main>
+<footer><div class="wrap"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>© Sporio</span></div></footer>
+</body>
+</html>

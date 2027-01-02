@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sporio.de/sitemap.xml
